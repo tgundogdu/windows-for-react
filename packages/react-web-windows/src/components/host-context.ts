@@ -1,0 +1,27 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import type { AnyWebWindowManager } from '../manager/types';
+import type { WebWindowLabels } from '../types';
+
+export type { WebWindowLabels };
+
+export type WebWindowClassNames = Partial<
+  Record<'layer' | 'backdrop' | 'frame' | 'header' | 'title' | 'controls' | 'content', string>
+>;
+
+export type RenderWebWindowError = (error: Error, reset: () => void) => ReactNode;
+
+export type WindowHostContextValue = {
+  manager: AnyWebWindowManager;
+  classNames: WebWindowClassNames;
+  labels: WebWindowLabels;
+  loadingFallback: ReactNode;
+  renderError: RenderWebWindowError;
+};
+
+export const WindowHostContext = createContext<WindowHostContextValue | null>(null);
+
+export const useWindowHost = (): WindowHostContextValue => {
+  const context = useContext(WindowHostContext);
+  if (!context) throw new Error('[react-web-windows] Window components must be rendered inside <WebWindowHost>.');
+  return context;
+};

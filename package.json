@@ -1,0 +1,35 @@
+{
+  "name": "windows-for-react",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n playground,router -c cyan,magenta \"npm:dev:playground\" \"npm:dev:router\"",
+    "dev:playground": "npm run dev -w playground",
+    "dev:router": "npm run dev -w router-demo",
+    "build": "npm run build -w react-web-windows && npm run build -w playground && npm run build -w router-demo",
+    "build:package": "npm run build -w react-web-windows",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w react-web-windows",
+    "test:coverage": "npm run test:coverage -w react-web-windows",
+    "lint": "oxlint packages/react-web-windows/src packages/react-web-windows/test apps/playground/src apps/router-demo/src",
+    "check:package": "npm run check -w react-web-windows",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build:package && npm run check:package && changeset publish"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@changesets/cli": "^3.0.3",
+    "concurrently": "^10.0.7",
+    "oxlint": "^1.90.0",
+    "publint": "^0.3.25",
+    "typescript": "~7.0.2"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

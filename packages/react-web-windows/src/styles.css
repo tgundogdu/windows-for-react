@@ -1,0 +1,637 @@
+/*
+ * react-web-windows styles — plain CSS, no framework required.
+ *
+ * Theming: override the --rww-* variables (e.g. on :root or a parent element).
+ * Everything lives in the `react-web-windows` cascade layer, so any unlayered app CSS
+ * (and `classNames` passed to WebWindowHost/WebWindowDock) wins without specificity fights.
+ *
+ * Using a CSS framework with its own layers (e.g. Tailwind v4)? Declare the order once
+ * at the top of your CSS entry so resets stay below and utilities stay above:
+ *   @layer theme, base, react-web-windows, components, utilities;
+ *
+ * Window enter/exit and minimize/restore animations run through the Web Animations API,
+ * so they need no CSS. `prefers-reduced-motion` turns them off.
+ */
+@layer react-web-windows {
+  :root {
+    --rww-font-family: inherit;
+    --rww-font-size: 14px;
+    --rww-radius: 8px;
+    --rww-header-height: 40px;
+
+    --rww-bg: #ffffff;
+    --rww-fg: #0a0a0a;
+    --rww-muted-fg: #737373;
+    --rww-border: #e5e5e5;
+    --rww-header-bg: #f5f5f5;
+    --rww-header-bg-inactive: #fafafa;
+    --rww-control-hover-bg: #ebebeb;
+    --rww-danger-bg: #dc2626;
+    --rww-danger-fg: #ffffff;
+    --rww-favorite-fg: #f59e0b;
+    --rww-focus-ring: #a3a3a3;
+    --rww-backdrop: rgb(0 0 0 / 0.4);
+    --rww-badge-bg: #0a0a0a;
+    --rww-badge-fg: #ffffff;
+
+    --rww-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --rww-shadow-active: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    --rww-popover-shadow: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+    /* Optional: --rww-popover-z (defaults to the window layer z-index + 1). */
+  }
+
+  /* Layer */
+  .rww-layer {
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .rww-layer[data-contained] {
+    position: absolute;
+  }
+
+  .rww-window {
+    pointer-events: auto;
+    transition: opacity 150ms ease;
+  }
+
+  .rww-window-closing {
+    pointer-events: none;
+  }
+
+  .rww-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    background: var(--rww-backdrop);
+    animation: rww-fade-in 150ms ease-out;
+  }
+
+  .rww-backdrop[data-status='closing'] {
+    pointer-events: none;
+    animation: rww-fade-out 150ms ease-in forwards;
+  }
+
+  /* Frame */
+  .rww-frame {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rww-border);
+    border-radius: var(--rww-radius);
+    background: var(--rww-bg);
+    color: var(--rww-fg);
+    font-family: var(--rww-font-family);
+    font-size: var(--rww-font-size);
+    box-shadow: var(--rww-shadow);
+    outline: none;
+  }
+
+  .rww-frame[data-active] {
+    box-shadow: var(--rww-shadow-active);
+  }
+
+  .rww-content {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* Default chrome */
+  .rww-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--rww-header-height);
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid var(--rww-border);
+    background: var(--rww-header-bg-inactive);
+    color: var(--rww-muted-fg);
+    user-select: none;
+  }
+
+  .rww-frame[data-active] .rww-header {
+    background: var(--rww-header-bg);
+    color: var(--rww-fg);
+  }
+
+  .rww-header-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--rww-muted-fg);
+  }
+
+  .rww-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rww-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .rww-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--rww-radius) - 2px);
+    background: transparent;
+    color: var(--rww-muted-fg);
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms;
+  }
+
+  .rww-control:hover {
+    background: var(--rww-control-hover-bg);
+    color: var(--rww-fg);
+  }
+
+  .rww-control[data-tone='danger']:hover {
+    background: var(--rww-danger-bg);
+    color: var(--rww-danger-fg);
+  }
+
+  .rww-control[data-favorite],
+  .rww-control[data-favorite]:hover {
+    color: var(--rww-favorite-fg);
+  }
+
+  .rww-control:focus-visible {
+    outline: 2px solid var(--rww-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .rww-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Drag handle (custom chrome) */
+  .rww-drag-handle {
+    cursor: grab;
+  }
+
+  .rww-drag-handle:active {
+    cursor: grabbing;
+  }
+
+  /* Default fallbacks */
+  .rww-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    color: var(--rww-muted-fg);
+    text-align: center;
+  }
+
+  .rww-fallback-title {
+    margin: 0;
+    font-weight: 500;
+    color: var(--rww-danger-bg);
+  }
+
+  .rww-fallback-message {
+    margin: 0;
+  }
+
+  .rww-fallback-button {
+    padding: 4px 12px;
+    border: 1px solid var(--rww-border);
+    border-radius: calc(var(--rww-radius) - 2px);
+    background: transparent;
+    color: var(--rww-fg);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rww-fallback-button:hover {
+    background: var(--rww-control-hover-bg);
+  }
+
+  /* Dock */
+  .rww-dock {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    font-family: var(--rww-font-family);
+    scrollbar-width: thin;
+  }
+
+  .rww-dock[data-orientation='vertical'] {
+    flex-direction: column;
+  }
+
+  /* `margin: auto` centers the track but never pushes it past the scroll start ("safe" centering). */
+  .rww-dock-track {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .rww-dock[data-orientation='vertical'] .rww-dock-track {
+    flex-direction: column;
+  }
+
+  .rww-dock[data-align='center'] .rww-dock-track {
+    margin: auto;
+  }
+
+  .rww-dock[data-orientation='horizontal'][data-align='end'] .rww-dock-track {
+    margin-inline-start: auto;
+  }
+
+  .rww-dock[data-orientation='vertical'][data-align='end'] .rww-dock-track {
+    margin-block-start: auto;
+  }
+
+  .rww-dock-empty {
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--rww-muted-fg);
+  }
+
+  .rww-dock-entry {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .rww-dock-entry[data-closable] .rww-dock-item {
+    padding-inline-end: 30px;
+  }
+
+  /* Close button of a single-window item (label mode); shown on hover, focus and when active. */
+  .rww-dock-item-close {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--rww-radius) - 4px);
+    background: transparent;
+    color: var(--rww-muted-fg);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 120ms, background-color 120ms, color 120ms;
+  }
+
+  .rww-dock-entry:hover .rww-dock-item-close,
+  .rww-dock-entry:focus-within .rww-dock-item-close,
+  .rww-dock-item[data-active] + .rww-dock-item-close {
+    opacity: 1;
+  }
+
+  .rww-dock-item-close:hover {
+    background: var(--rww-danger-bg);
+    color: var(--rww-danger-fg);
+  }
+
+  .rww-dock-item-close:focus-visible {
+    outline: 2px solid var(--rww-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .rww-dock-item-close svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .rww-dock-item {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 32px;
+    min-width: 32px;
+    max-width: 192px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: calc(var(--rww-radius) - 2px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 120ms, opacity 120ms;
+  }
+
+  .rww-dock[data-display='icon'] .rww-dock-item {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .rww-dock[data-orientation='vertical'][data-display='label'] .rww-dock-item {
+    justify-content: flex-start;
+    width: 176px;
+  }
+
+  .rww-dock-item:hover,
+  .rww-dock-item[aria-expanded='true'] {
+    background: var(--rww-control-hover-bg);
+  }
+
+  .rww-dock-item[data-active] {
+    border-color: var(--rww-border);
+    background: var(--rww-header-bg);
+  }
+
+  .rww-dock-item[data-minimized] {
+    opacity: 0.6;
+  }
+
+  .rww-dock-item:focus-visible {
+    outline: 2px solid var(--rww-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .rww-dock-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .rww-dock-item-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rww-dock-initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--rww-header-bg);
+    color: var(--rww-fg);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .rww-dock-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--rww-badge-bg);
+    color: var(--rww-badge-fg);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .rww-dock[data-display='label'] .rww-dock-badge {
+    position: static;
+  }
+
+  .rww-dock-separator {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 2px;
+    background: var(--rww-border);
+  }
+
+  .rww-dock[data-orientation='vertical'] .rww-dock-separator {
+    width: auto;
+    height: 1px;
+    margin: 2px 4px;
+  }
+
+  /* Popovers (group lists, actions, tooltips) */
+  .rww-popover {
+    position: fixed;
+    box-sizing: border-box;
+    border: 1px solid var(--rww-border);
+    border-radius: var(--rww-radius);
+    background: var(--rww-bg);
+    color: var(--rww-fg);
+    font-family: var(--rww-font-family);
+    font-size: 13px;
+    box-shadow: var(--rww-popover-shadow);
+    animation: rww-fade-in 120ms ease-out;
+  }
+
+  /* Hover card of a single-window item (icon mode): title + close button. */
+  .rww-tooltip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 280px;
+    padding: 3px 3px 3px 10px;
+    font-size: 12px;
+  }
+
+  .rww-tooltip-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rww-tooltip-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--rww-radius) - 4px);
+    background: transparent;
+    color: var(--rww-muted-fg);
+    cursor: pointer;
+  }
+
+  .rww-tooltip-close:hover {
+    background: var(--rww-danger-bg);
+    color: var(--rww-danger-fg);
+  }
+
+  .rww-tooltip-close svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .rww-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    max-width: 320px;
+    max-height: 60vh;
+    padding: 4px;
+    overflow: auto;
+  }
+
+  .rww-menu-row {
+    display: flex;
+    align-items: center;
+    border-radius: calc(var(--rww-radius) - 2px);
+  }
+
+  .rww-menu-row:hover {
+    background: var(--rww-control-hover-bg);
+  }
+
+  .rww-menu-row[data-active] {
+    background: var(--rww-header-bg);
+    font-weight: 500;
+  }
+
+  .rww-menu-row[data-minimized] .rww-menu-item {
+    opacity: 0.6;
+  }
+
+  .rww-menu-item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: calc(var(--rww-radius) - 2px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .rww-menu > .rww-menu-item:hover {
+    background: var(--rww-control-hover-bg);
+  }
+
+  .rww-menu-item:focus-visible {
+    outline: 2px solid var(--rww-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .rww-menu-item:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .rww-menu-item[data-tone='danger'] {
+    color: var(--rww-danger-bg);
+  }
+
+  .rww-menu-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .rww-menu-item-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rww-menu-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-inline-end: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--rww-radius) - 2px);
+    background: transparent;
+    color: var(--rww-muted-fg);
+    cursor: pointer;
+  }
+
+  .rww-menu-close:hover {
+    background: var(--rww-danger-bg);
+    color: var(--rww-danger-fg);
+  }
+
+  .rww-menu-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .rww-menu-separator {
+    height: 1px;
+    margin: 2px 4px;
+    background: var(--rww-border);
+  }
+
+  @keyframes rww-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rww-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rww-window {
+      transition: none;
+    }
+
+    .rww-backdrop,
+    .rww-popover {
+      animation: none;
+    }
+  }
+}
