@@ -15,6 +15,13 @@
     "dialog"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tgundogdu/windows-for-react.git",
+    "directory": "packages/react-web-windows"
+  },
+  "homepage": "https://github.com/tgundogdu/windows-for-react/tree/main/packages/react-web-windows#readme",
+  "bugs": "https://github.com/tgundogdu/windows-for-react/issues",
   "type": "module",
   "sideEffects": [
     "**/*.css"
