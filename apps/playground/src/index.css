@@ -1,9 +1,8 @@
-/* Window manager styles sit above Tailwind's preflight (base) and below components/utilities. */
-@layer theme, base, react-web-windows, components, utilities;
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Window styles go into the components layer: Tailwind utilities (e.g. classNames) still override them. */
+@import "react-web-windows/styles.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));
 

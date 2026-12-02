@@ -540,9 +540,15 @@ results.map(({ entry }) => (
   --rww-radius: 10px;
   --rww-header-bg: #fafafa;
 }`}</CodeBlock>
+        <P>
+          Her seçici tam olarak bir class ağırlığındadır (durumlar <C>:where()</C> içinde), değişken varsayılanları{" "}
+          <C>:where(:root)</C> üzerindedir. Uygulamanın <C>button {"{}"}</C> gibi genel element kuralları pencereleri bozmaz;
+          sizin tek bir class'ınız (<C>className</C>/<C>classNames</C> dahil) CSS'iniz paketten sonra yüklendiğinde
+          paket kuralını ezer; <C>--rww-*</C> değişkenleriniz her zaman kazanır.
+        </P>
         <Note>
-          Tailwind v4 ile utility sınıflarının kazanması için katman sırasını belirtin:{" "}
-          <C>@layer theme, base, react-web-windows, components, utilities;</C>
+          Tailwind v4 gibi katman kullanan bir yapıda paketi bir katmana alın ki utility'ler kazansın:{" "}
+          <C>@import "react-web-windows/styles.css" layer(components);</C>
         </Note>
         <P>
           Başlık çubuğunu tamamen değiştirmek için <C>chrome</C> seçeneğine bir bileşen verin. Bileşen pencere bilgisini,
