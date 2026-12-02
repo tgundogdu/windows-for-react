@@ -22,13 +22,13 @@ npm install react-web-windows
 | | Minimum |
 |---|---|
 | React / React DOM | 18 |
-| Browsers | Chrome / Edge 99, Firefox 97, Safari 15.4 (macOS and iOS), all from early 2022 |
+| Browsers | Chrome / Edge 93, Firefox 92, Safari 15.4 (macOS and iOS) |
 | Module format | ESM only, no CommonJS build |
 | TypeScript (optional) | `moduleResolution` set to `bundler`, `node16` or `nodenext` |
 
-The browser floor comes from the stylesheet: it lives in a CSS cascade layer (`@layer`), which older
-browsers ignore entirely. The JavaScript itself targets ES2022. Without the Web Animations API or with
-`prefers-reduced-motion: reduce`, windows simply open and close without animation.
+The JavaScript targets ES2022 (`Object.hasOwn` sets the floor above); the stylesheet needs `:where()`, which
+those browsers already support. Without the Web Animations API or with `prefers-reduced-motion: reduce`,
+windows simply open and close without animation.
 
 ## Quick start
 
@@ -150,7 +150,7 @@ modules without required props. The dock doesn't list favorites; build your own 
 
 ## Theming
 
-Styles live in the `react-web-windows` cascade layer and are driven by CSS variables:
+Plain CSS, driven by CSS variables. Import `react-web-windows/styles.css` once, before your own styles.
 
 ```css
 :root {
@@ -168,13 +168,24 @@ Available variables: `--rww-bg`, `--rww-fg`, `--rww-muted-fg`, `--rww-border`, `
 `--rww-control-hover-bg`, `--rww-danger-bg`, `--rww-danger-fg`, `--rww-favorite-fg`, `--rww-focus-ring`, `--rww-backdrop`,
 `--rww-badge-bg`, `--rww-badge-fg`, `--rww-popover-shadow`, `--rww-font-family`, `--rww-font-size`.
 
-With Tailwind CSS v4, declare the layer order so utilities still win:
+Every selector weighs exactly one class (states and ancestors are wrapped in `:where()`), and the variable
+defaults sit on `:where(:root)`:
+
+- Element rules of your app (`button {}`, `svg {}`, CSS resets) never override the windows.
+- Any single class of yours, including `className` / `classNames` on `WebWindowHost` and `WebWindowDock`,
+  overrides a package rule when your CSS is loaded after the package stylesheet.
+- Your `--rww-*` variables win regardless of load order.
+
+With a framework that uses cascade layers (e.g. Tailwind CSS v4), import the stylesheet into a layer so
+utilities still win:
 
 ```css
-@layer theme, base, react-web-windows, components, utilities;
+@import "tailwindcss";
+@import "react-web-windows/styles.css" layer(components);
 ```
 
-Every component also accepts `className` / `classNames` for your own classes.
+With TypeScript 6+ and `noUncheckedSideEffectImports`, a CSS import needs type declarations: add
+`"types": ["vite/client"]` in Vite projects, or `declare module '*.css';` in a `.d.ts` file elsewhere.
 
 ## Framework notes
 

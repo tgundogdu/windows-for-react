@@ -9,7 +9,7 @@ içeren bir npm workspaces monorepo'sudur.
 | | En düşük |
 |---|---|
 | React / React DOM (peer) | 18 (`>=18`, üst sınır yok) |
-| Tarayıcı | Chrome / Edge 99, Firefox 97, Safari 15.4 (stil dosyası `@layer` kullanır) |
+| Tarayıcı | Chrome / Edge 93, Firefox 92, Safari 15.4 (JS: ES2022, `Object.hasOwn`; CSS: `:where()`) |
 | Modül biçimi | Yalnızca ESM, ES2022 |
 | TypeScript (kullanan taraf) | `moduleResolution`: `bundler`, `node16` veya `nodenext` |
 | Node (yalnızca geliştirme) | `^22.22.2`, `^24.15.0` veya `>=26` (jsdom, Vitest, tsdown, react-router) |
@@ -101,7 +101,7 @@ useWebWindowCloseGuard(() => confirm('Kaydedilmemiş değişiklikler var. Kapat�
   | Fabrika, yardımcı | `createWebWindows`, `defineWebWindowRegistry` | |
   | Sabit | `WEB_WINDOW_…` | `WEB_WINDOW_NO_DRAG_CLASS`, `WEB_WINDOW_DEFAULT_LAYOUT` |
   | CSS class, değişken, data attribute | `rww-`, `--rww-`, `data-rww-` | `.rww-frame`, `--rww-border` |
-  | CSS layer, log öneki | `react-web-windows` | `@layer react-web-windows`, `[react-web-windows] …` |
+  | Log öneki | `[react-web-windows]` | `[react-web-windows] Unknown window key …` |
 
   İç isimler (`WindowFrame`, `WindowContent`, `WindowHostContext` …) export edilmez. Çözümlenmiş iç tipler
   (`ResolvedAnimation`, `ResolvedOpacity`) public API'de yoktur.
@@ -332,10 +332,15 @@ Kural: pencere özellikleri (odak, z-index, konum, görünüm, alan boyutu) değ
 
 ### Stil ve tema
 
-- Düz CSS (`react-web-windows/styles.css`), framework gerektirmez. Tüm kurallar `@layer react-web-windows`
-  içindedir; uygulamanın layer'sız CSS'i ve `className`/`classNames` specificity uğraşmadan kazanır.
-- Tailwind v4 ile layer sırası bir kez tanımlanır:
-  `@layer theme, base, react-web-windows, components, utilities;`
+- Düz CSS (`react-web-windows/styles.css`), framework gerektirmez; cascade layer kullanmaz.
+- Her seçici tam olarak bir class ağırlığındadır (0,1,0); durumlar ve atalar `:where()` içinde yazılır
+  (ör. `.rww-header:where(.rww-frame[data-active] *)`). Uygulamanın genel element kuralları (`button {}`,
+  reset'ler) pencereleri bozmaz; kullanıcının tek class'ı (`className`/`classNames` dahil) paketten sonra
+  yüklendiğinde kazanır.
+- Değişken varsayılanları `:where(:root)` üzerinde; kullanıcının `--rww-*` tanımları yükleme sırasından
+  bağımsız kazanır.
+- Katman kullanan framework'lerde (Tailwind v4) paket bir katmana alınır:
+  `@import "react-web-windows/styles.css" layer(components);` Demolar bu şekilde kullanır.
 - Tema `--rww-*` değişkenleriyle: `bg`, `fg`, `muted-fg`, `border`, `radius`, `shadow`, `shadow-active`,
   `header-bg`, `header-bg-inactive`, `header-height`, `control-hover-bg`, `danger-bg`, `danger-fg`,
   `favorite-fg`, `focus-ring`, `backdrop`, `badge-bg`, `badge-fg`, `popover-shadow`, `font-family`, `font-size`.
