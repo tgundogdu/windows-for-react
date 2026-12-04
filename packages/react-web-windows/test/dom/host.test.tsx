@@ -162,11 +162,11 @@ describe('WebWindowHost: default chrome', () => {
     expect(manager.getWindow(handle.id)?.view).toBe('minimized');
   });
 
-  it('uses custom labels', () => {
-    const manager = createTestManager();
-    render(
-      <WebWindowHost manager={manager} labels={{ minimize: 'Küçült', maximize: 'Büyüt', close: 'Kapat', restore: 'Geri al' }} />
-    );
+  it('uses the manager messages', () => {
+    const manager = createTestManager({
+      messages: { window: { minimize: 'Küçült', maximize: 'Büyüt', close: 'Kapat', restore: 'Geri al' } }
+    });
+    render(<WebWindowHost manager={manager} />);
     const handle = open(manager, 'plain');
     const frame = getFrame('Plain');
 
@@ -178,9 +178,9 @@ describe('WebWindowHost: default chrome', () => {
     expect(within(frame).getByRole('button', { name: 'Geri al' })).toBeTruthy();
   });
 
-  it('falls back to default labels for the ones not given', () => {
-    const manager = createTestManager();
-    render(<WebWindowHost manager={manager} labels={{ close: 'Kapat' }} />);
+  it('falls back to English for the messages not given', () => {
+    const manager = createTestManager({ messages: { window: { close: 'Kapat' } } });
+    render(<WebWindowHost manager={manager} />);
     open(manager, 'plain');
     const frame = getFrame('Plain');
 
@@ -258,11 +258,12 @@ describe('WebWindowHost: default chrome', () => {
 });
 
 describe('WebWindowHost: custom chrome', () => {
-  it('passes window, controls, dragHandleProps, labels and children to the chrome component', async () => {
+  it('passes window, controls, dragHandleProps, messages and children to the chrome component', async () => {
     const received: WebWindowChromeProps[] = [];
     const CustomChrome = (props: WebWindowChromeProps) => {
       received.push(props);
-      const { window, controls, dragHandleProps, labels, children } = props;
+      const { window, controls, dragHandleProps, messages, children } = props;
+      const labels = messages.window;
       return (
         <div>
           <div data-testid="drag" {...dragHandleProps}>
@@ -297,7 +298,7 @@ describe('WebWindowHost: custom chrome', () => {
     const props = received[received.length - 1];
     expect(props.window).toMatchObject({ id: handle.id, key: 'plain', title: 'Plain', view: 'normal', isActive: true, layer: 'normal' });
     expect(props.controls).toMatchObject({ canClose: true, canMinimize: true, canMaximize: true, canFavorite: false, isFavorite: false });
-    expect(props.labels).toEqual({
+    expect(props.messages.window).toEqual({
       minimize: 'Minimize',
       maximize: 'Maximize',
       restore: 'Restore',

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { WebWindowUpdate } from "react-web-windows";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ const buildPatch = (form: PatchForm): WebWindowUpdate => {
 
 /** Every manager method that acts on an open window. */
 export const OpenWindowsTab = () => {
+  const { t } = useTranslation("generator");
   const windows = webWindows.useWindows();
   const activeId = webWindows.useActiveWindowId();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -74,14 +76,14 @@ export const OpenWindowsTab = () => {
     try {
       webWindows.setWindowProps(selected.id, JSON.parse(propsJson) as Record<string, unknown>);
     } catch {
-      showToast({ tone: "error", message: "Props geçerli bir JSON değil." });
+      showToast({ tone: "error", message: t("invalidPropsJson") });
     }
   };
 
   return (
     <div className="grid gap-4">
-      <Section title={`Açık pencereler (${windows.length})`}>
-        {!windows.length && <p className="text-sm text-muted-foreground">Açık pencere yok.</p>}
+      <Section title={t("openWindows.title", { count: windows.length })}>
+        {!windows.length && <p className="text-sm text-muted-foreground">{t("openWindows.empty")}</p>}
         <ul className="max-h-48 divide-y overflow-auto rounded-md border">
           {[...windows].reverse().map((window) => (
             <li key={window.id}>
@@ -97,7 +99,7 @@ export const OpenWindowsTab = () => {
                 <span className="font-mono text-xs text-muted-foreground">{window.id}</span>
                 {window.config.layer !== "normal" && <Badge variant="outline">{window.config.layer}</Badge>}
                 <Badge variant={window.id === activeId ? "default" : "secondary"}>
-                  {window.id === activeId ? "aktif" : window.view}
+                  {window.id === activeId ? t("openWindows.active") : window.view}
                 </Badge>
               </button>
             </li>
@@ -107,7 +109,7 @@ export const OpenWindowsTab = () => {
 
       {selected && (
         <>
-          <Section title="Komutlar">
+          <Section title={t("openWindows.commands")}>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => webWindows.focusWindow(selected.id)}>focusWindow</Button>
               <Button size="sm" variant="outline" onClick={() => webWindows.minimizeWindow(selected.id)}>minimizeWindow</Button>
@@ -121,7 +123,7 @@ export const OpenWindowsTab = () => {
             </div>
             <p className="font-mono text-xs text-muted-foreground">
               rect: {selected.rect.x}, {selected.rect.y} · {selected.rect.width}×{selected.rect.height} · anchor:{" "}
-              {selected.config.anchor ?? "yok"} · closable: {String(selected.config.closable)}
+              {selected.config.anchor ?? t("openWindows.noAnchor")} · closable: {String(selected.config.closable)}
             </p>
           </Section>
 
@@ -142,14 +144,14 @@ export const OpenWindowsTab = () => {
               <SelectField
                 label="anchor"
                 value={patch.anchor}
-                options={[{ value: "keep", label: "Değiştirme" }, { value: "none", label: "Kaldır (null)" }, ...ANCHORS.map((value) => ({ value, label: value }))]}
+                options={[{ value: "keep", label: t("openWindows.keep") }, { value: "none", label: t("openWindows.removeAnchor") }, ...ANCHORS.map((value) => ({ value, label: value }))]}
                 onChange={(anchor) => setPatch({ ...patch, anchor })}
               />
               <SelectField
                 label="chrome"
                 value={patch.chrome}
                 options={[
-                  { value: "inherit", label: "Değiştirme" },
+                  { value: "inherit", label: t("openWindows.keep") },
                   { value: "default", label: "default" },
                   { value: "none", label: "none" },
                   { value: "mac", label: "MacChrome" },
@@ -161,7 +163,7 @@ export const OpenWindowsTab = () => {
               <TriStateField label="showInDock" value={patch.showInDock} onChange={(showInDock) => setPatch({ ...patch, showInDock })} />
             </div>
             <Button size="sm" className="justify-self-start" onClick={() => webWindows.updateWindow(selected.id, buildPatch(patch))}>
-              Uygula
+              {t("openWindows.apply")}
             </Button>
           </Section>
 
@@ -170,7 +172,7 @@ export const OpenWindowsTab = () => {
               <Textarea className="min-h-20 font-mono text-xs" value={propsJson} onChange={(event) => setPropsJson(event.target.value)} />
             </Field>
             <Button size="sm" className="justify-self-start" onClick={applyProps}>
-              Props'u güncelle
+              {t("openWindows.updateProps")}
             </Button>
           </Section>
         </>

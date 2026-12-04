@@ -22,7 +22,7 @@ const TrafficLight = ({ color, label, enabled, isActive, onClick }: TrafficLight
 );
 
 /** Demo chrome: macOS-style traffic lights on the left, centered title. */
-export const MacChrome = ({ window, controls, dragHandleProps, labels, children }: WebWindowChromeProps) => (
+export const MacChrome = ({ window, controls, dragHandleProps, messages: { window: labels }, children }: WebWindowChromeProps) => (
   <>
     <header
       {...dragHandleProps}

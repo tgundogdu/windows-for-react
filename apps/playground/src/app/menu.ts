@@ -1,6 +1,9 @@
+import type { TFunction } from "i18next";
 import type { WebWindowAnchor, WebWindowAnimationPreset } from "react-web-windows";
 import { CompactChrome } from "@/chromes/compact-chrome";
 import { MacChrome } from "@/chromes/mac-chrome";
+import { i18n } from "@/i18n";
+import type { WindowTitleKey } from "@/i18n/locales/en/common";
 import { CUSTOMERS } from "./data";
 import { restoreSavedLayout, saveLayout } from "./layout-storage";
 import { showToast, TOAST_CORNERS } from "./toast";
@@ -29,12 +32,7 @@ const ANCHORS: WebWindowAnchor[] = [
 
 const ANIMATIONS: WebWindowAnimationPreset[] = ["fade", "zoom", "slide-up", "pop", "flip-x", "none"];
 
-const TOAST_SAMPLES = [
-  { tone: "info", label: "Bilgi", message: "Yeni bir sürüm mevcut." },
-  { tone: "success", label: "Başarılı", message: "Kayıt güncellendi." },
-  { tone: "warning", label: "Uyarı", message: "Oturumunuz 5 dakika içinde sona erecek." },
-  { tone: "error", label: "Hata", message: "Sunucuya bağlanılamadı." },
-] as const;
+const TOAST_TONES = ["info", "success", "warning", "error"] as const;
 
 export const openGenerator = () => webWindows.openWindow("generator", {}, { id: "generator" });
 
@@ -42,83 +40,104 @@ const DOCS_ID = "docs";
 
 export const openDocs = () => webWindows.openWindow("docs", {}, { id: DOCS_ID });
 
+type WelcomeOptions = Parameters<typeof webWindows.openWindow<"welcome">>[2];
+
+/**
+ * Sample windows with their own title: the title is translated now for the first render, and the
+ * `welcome` module re-applies it from `titleKey` when the language changes.
+ */
+const openWelcome = (
+  message: string,
+  titleKey: WindowTitleKey,
+  options: WelcomeOptions = {},
+  titleValues: Record<string, string> = {},
+) =>
+  webWindows.openWindow(
+    "welcome",
+    { message, titleKey, titleValues },
+    { ...options, title: i18n.t(`windowTitles.${titleKey}`, { name: titleValues.name }) },
+  );
+
+// Dialog texts are read when the dialog opens; a modal is short-lived, so it keeps the language it opened with.
 const askConfirmation = async () => {
   const handle = webWindows.openWindow("confirm-dialog", {
-    message: "3 kayıt kalıcı olarak silinecek. Emin misiniz?",
-    confirmText: "Sil",
+    message: i18n.t("dialogs.deleteMessage"),
+    confirmText: i18n.t("dialogs.deleteConfirm"),
   });
   const result = await handle.result;
-  showToast({ tone: result ? "success" : "info", message: `Onay sonucu: ${String(result)}` });
+  showToast({ tone: result ? "success" : "info", message: i18n.t("dialogs.confirmResult", { result: String(result) }) });
 };
 
 const askRequiredChoice = async () => {
   const handle = webWindows.openWindow(
     "confirm-dialog",
-    { message: "Devam etmek için bir seçim yapmalısınız.", confirmText: "Evet", cancelText: "Hayır" },
-    { title: "Seçim zorunlu", closable: false },
+    { message: i18n.t("dialogs.requiredMessage"), confirmText: i18n.t("dialogs.yes"), cancelText: i18n.t("dialogs.no") },
+    { title: i18n.t("windowTitles.requiredChoice"), closable: false },
   );
-  showToast({ message: `Zorunlu seçim: ${String(await handle.result)}` });
+  showToast({ message: i18n.t("dialogs.requiredResult", { result: String(await handle.result) }) });
 };
 
 const openSignupForm = async () => {
   const result = await webWindows.openWindow("signup-form").result;
   showToast(
     result
-      ? { tone: "success", message: `Kayıt: ${JSON.stringify(result)}`, duration: 6000 }
-      : { message: "Form vazgeçildi." },
+      ? { tone: "success", message: i18n.t("dialogs.signupResult", { data: JSON.stringify(result) }), duration: 6000 }
+      : { message: i18n.t("dialogs.signupCancelled") },
   );
 };
 
 const pickColor = async () => {
   const color = await webWindows.openWindow("color-picker").result;
-  if (color) showToast({ tone: "success", message: `Seçilen renk: ${String(color)}` });
+  if (color) showToast({ tone: "success", message: i18n.t("dialogs.pickedColor", { color: String(color) }) });
 };
 
-/** Menu bar tree (after the fixed "Generator" button). */
-export const MENU: MenuNode[] = [
-  group("Uygulamalar", [
-    item("Not Defteri", () => webWindows.openWindow("notes")),
-    item("Hesap Makinesi", () => webWindows.openWindow("calculator")),
-    item("Sayaç (en fazla 4)", () => webWindows.openWindow("counter")),
-    item("Görev Listesi", () => webWindows.openWindow("todo-list")),
-    item("Çizim", () => webWindows.openWindow("paint")),
-    item("Dünya Saatleri", () => webWindows.openWindow("world-clock")),
+/** Menu bar tree (after the fixed "Generator" button), labelled in the current language. */
+export const buildMenu = (t: TFunction): MenuNode[] => [
+  group(t("menu.apps"), [
+    item(t("menu.notes"), () => webWindows.openWindow("notes")),
+    item(t("menu.calculator"), () => webWindows.openWindow("calculator")),
+    item(t("menu.counter"), () => webWindows.openWindow("counter")),
+    item(t("menu.todoList"), () => webWindows.openWindow("todo-list")),
+    item(t("menu.paint"), () => webWindows.openWindow("paint")),
+    item(t("menu.worldClock"), () => webWindows.openWindow("world-clock")),
     separator,
-    item("Terminal", () => webWindows.openWindow("terminal")),
+    item(t("menu.terminal"), () => webWindows.openWindow("terminal")),
   ]),
-  group("Veri", [
-    group("Müşteriler", [
-      item("Müşteri Listesi (lazy)", () => webWindows.openWindow("customer-list", {}, { id: "customer-list" })),
+  group(t("menu.data"), [
+    group(t("menu.customers"), [
+      item(t("menu.customerList"), () => webWindows.openWindow("customer-list", {}, { id: "customer-list" })),
       group(
-        "Müşteri Detayı",
+        t("menu.customerDetails"),
         CUSTOMERS.map(({ id, name }) =>
           item(name, () => webWindows.openWindow("customer-preview", { customerId: id }, { id: `customer-${id}`, title: name })),
         ),
       ),
     ]),
-    item("Satış Grafiği", () => webWindows.openWindow("sales-chart")),
-    item("Dosya Gezgini", () => webWindows.openWindow("file-explorer")),
+    item(t("menu.salesChart"), () => webWindows.openWindow("sales-chart")),
+    item(t("menu.fileExplorer"), () => webWindows.openWindow("file-explorer")),
   ]),
-  group("Diyaloglar", [
-    item("Onay (sonuç bildirir)", askConfirmation),
-    item("Zorunlu Seçim (kapatılamaz)", askRequiredChoice),
-    item("Kayıt Formu (veri döndürür)", openSignupForm),
-    item("Renk Seçici", pickColor),
+  group(t("menu.dialogs"), [
+    item(t("menu.confirm"), askConfirmation),
+    item(t("menu.requiredChoice"), askRequiredChoice),
+    item(t("menu.signupForm"), openSignupForm),
+    item(t("menu.colorPicker"), pickColor),
     separator,
-    item("Hakkında", () => webWindows.openWindow("about", {}, { id: "about" })),
+    item(t("menu.about"), () => webWindows.openWindow("about", {}, { id: "about" })),
   ]),
-  group("Bildirimler", [
+  group(t("menu.notifications"), [
     group(
-      "Toast",
+      t("menu.toast"),
       TOAST_CORNERS.map((corner) =>
         group(
           corner,
-          TOAST_SAMPLES.map(({ tone, label, message }) => item(label, () => showToast({ tone, message, corner }))),
+          TOAST_TONES.map((tone) =>
+            item(t(`toasts.${tone}`), () => showToast({ tone, message: i18n.t(`toasts.${tone}Message`), corner })),
+          ),
         ),
       ),
     ),
     group(
-      "Sabit Bildirim (anchor)",
+      t("menu.anchoredNotice"),
       ANCHORS.map((anchor) =>
         item(anchor, () =>
           webWindows.openWindow("anchored-notice", { anchor }, { id: `notice-${anchor}`, anchor, title: `Anchor: ${anchor}` }),
@@ -126,55 +145,47 @@ export const MENU: MenuNode[] = [
       ),
     ),
   ]),
-  group("Görünüm", [
-    item("Görsel (16:9 kilitli)", () => webWindows.openWindow("image-viewer")),
-    item("Responsive Modül (container)", () => webWindows.openWindow("responsive-demo")),
-    item("Yapışkan Not (chrome yok)", () => webWindows.openWindow("sticky-note")),
-    group("Chrome", [
-      item("Varsayılan", () => webWindows.openWindow("welcome", { message: "chrome: 'default'" }, { title: "Varsayılan chrome" })),
-      item("Mac", () => webWindows.openWindow("welcome", { message: "chrome: MacChrome" }, { chrome: MacChrome, title: "Mac chrome" })),
-      item("Kompakt", () =>
-        webWindows.openWindow("welcome", { message: "chrome: CompactChrome" }, { chrome: CompactChrome, title: "Kompakt chrome" }),
-      ),
+  group(t("menu.appearance"), [
+    item(t("menu.imageViewer"), () => webWindows.openWindow("image-viewer")),
+    item(t("menu.responsive"), () => webWindows.openWindow("responsive-demo")),
+    item(t("menu.stickyNote"), () => webWindows.openWindow("sticky-note")),
+    group(t("menu.chrome"), [
+      item(t("menu.chromeDefault"), () => openWelcome("chrome: 'default'", "defaultChrome")),
+      item(t("menu.chromeMac"), () => openWelcome("chrome: MacChrome", "macChrome", { chrome: MacChrome })),
+      item(t("menu.chromeCompact"), () => openWelcome("chrome: CompactChrome", "compactChrome", { chrome: CompactChrome })),
     ]),
-    group("Saydamlık", [
-      item("Sabit %70", () => webWindows.openWindow("welcome", { message: "opacity: 0.7" }, { opacity: 0.7, title: "Saydam" })),
-      item("Pasifken saydam", () =>
-        webWindows.openWindow(
-          "welcome",
-          { message: "opacity: { inactive: 0.55, dragging: 0.8 }" },
-          { opacity: { inactive: 0.55, dragging: 0.8 }, title: "Pasifken saydam" },
-        ),
+    group(t("menu.opacity"), [
+      item(t("menu.opacityFixed"), () => openWelcome("opacity: 0.7", "transparent", { opacity: 0.7 })),
+      item(t("menu.opacityInactive"), () =>
+        openWelcome("opacity: { inactive: 0.55, dragging: 0.8 }", "transparentInactive", {
+          opacity: { inactive: 0.55, dragging: 0.8 },
+        }),
       ),
     ]),
     group(
-      "Animasyonlar",
+      t("menu.animations"),
       ANIMATIONS.map((animation) =>
-        item(animation, () =>
-          webWindows.openWindow("welcome", { message: `animation: '${animation}'` }, { animation, title: `Animasyon: ${animation}` }),
-        ),
+        item(animation, () => openWelcome(`animation: '${animation}'`, "animation", { animation }, { name: animation })),
       ),
     ),
-    item("Büyütülmüş açılış", () =>
-      webWindows.openWindow("welcome", { message: "view: 'maximized'" }, { view: "maximized", title: "Büyütülmüş açılış" }),
-    ),
+    item(t("menu.maximized"), () => openWelcome("view: 'maximized'", "maximized", { view: "maximized" })),
   ]),
-  group("Sistem", [
-    item("Ayarlar", () => webWindows.openWindow("settings", {}, { id: "settings" })),
-    item("Pencere Denetçisi", () => webWindows.openWindow("window-inspector", {}, { id: "window-inspector" })),
-    item("Hata Testi", () => webWindows.openWindow("crash-test")),
-    item("Yavaş Modül (lazy)", () => webWindows.openWindow("slow-module")),
+  group(t("menu.system"), [
+    item(t("menu.settings"), () => webWindows.openWindow("settings", {}, { id: "settings" })),
+    item(t("menu.windowInspector"), () => webWindows.openWindow("window-inspector", {}, { id: "window-inspector" })),
+    item(t("menu.crashTest"), () => webWindows.openWindow("crash-test")),
+    item(t("menu.slowModule"), () => webWindows.openWindow("slow-module")),
     separator,
-    group("Düzen", [
-      item("Basamakla", () => webWindows.arrange("cascade")),
-      item("Döşe", () => webWindows.arrange("tile")),
+    group(t("menu.layout"), [
+      item(t("menu.cascade"), () => webWindows.arrange("cascade")),
+      item(t("menu.tile"), () => webWindows.arrange("tile")),
       separator,
-      item("Düzeni kaydet", saveLayout),
-      item("Kayıtlı düzeni aç", restoreSavedLayout),
+      item(t("menu.saveLayout"), saveLayout),
+      item(t("menu.restoreLayout"), restoreSavedLayout),
       separator,
-      item("Tümünü kapat", () => void webWindows.closeAll()),
-      item("Zorla tümünü kapat", () => void webWindows.closeAll({ force: true })),
+      item(t("menu.closeAll"), () => void webWindows.closeAll()),
+      item(t("menu.forceCloseAll"), () => void webWindows.closeAll({ force: true })),
     ]),
   ]),
-  group("Yardım", [item("Kullanım Kılavuzu", openDocs)]),
+  group(t("menu.help"), [item(t("menu.docs"), openDocs)]),
 ];

@@ -19,7 +19,8 @@
     /* Path aliases: the package is type-checked from source, like Vite resolves it */
     "paths": {
       "@/*": ["./src/*"],
-      "react-web-windows": ["../../packages/react-web-windows/src/index.ts"]
+      "react-web-windows": ["../../packages/react-web-windows/src/index.ts"],
+      "react-web-windows/locales/*": ["../../packages/react-web-windows/src/locales/*.ts"]
     },
 
     /* Linting */

@@ -7,6 +7,7 @@ import { DEFAULT_WINDOW_SIZE, getFallbackBounds, WEB_WINDOW_DEFAULT_LAYOUT } fro
 import { fitRect, isSameRect, isShallowEqual } from './manager/geometry';
 import { resolveAspectRatio, resolveConfig, resolveOpacity } from './manager/resolve-config';
 import { buildSnapshot, isSupportedSnapshot, pickSnapshotOptions } from './manager/snapshot';
+import { resolveMessages, type WebWindowMessagesInput } from './messages';
 import type {
   WebWindowCloseOptions,
   WebWindowHandle,
@@ -15,7 +16,14 @@ import type {
   WindowRuntime
 } from './manager/types';
 import { arrangeWindows, clampPosition, clampSize, getWebWindowAnchorPosition, resolvePlacement } from './placement';
-import type { WebWindowComponentProps, WebWindowKey, OpenWebWindowArgs, WebWindowRegistry, WebWindowRegistryEntry } from './registry';
+import type {
+  OpenWebWindowArgs,
+  WebWindowComponentProps,
+  WebWindowEntryText,
+  WebWindowKey,
+  WebWindowRegistry,
+  WebWindowRegistryEntry
+} from './registry';
 import type { WebWindowSearchEntry } from './search';
 import type {
   WebWindowArrangeMode,
@@ -44,7 +52,7 @@ const selectVisibleWindows = (state: WebWindowManagerState): WebWindowInstance[]
  * Create it once at module level and import it anywhere; it works outside React too.
  */
 export function createWebWindows<const R extends WebWindowRegistry>(config: WebWindowManagerConfig<R>): WebWindowManager<R> {
-  const { registry, defaults = {}, onLimitExceeded, favorites: favoritesConfig } = config;
+  const { registry, defaults = {}, onLimitExceeded, favorites: favoritesConfig, getEntryText: translateEntry } = config;
   const layout: WebWindowLayout = { ...WEB_WINDOW_DEFAULT_LAYOUT, ...config.layout };
   const defaultPlacement = resolvePlacement(layout.placement);
 
@@ -56,12 +64,28 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     favoritesConfig?.initial ?? Object.keys(registry).filter((key) => registry[key].favorite)
   );
 
+  /** Registry texts with the app's translations (`getEntryText`) applied. */
+  const buildEntryTexts = (): Record<string, WebWindowEntryText> =>
+    Object.fromEntries(
+      (Object.keys(registry) as WebWindowKey<R>[]).map((key) => {
+        const entry = registry[key];
+        const {
+          title = entry.title,
+          description = entry.description,
+          keywords = entry.keywords ?? []
+        } = translateEntry?.(key, entry) ?? {};
+        return [key, { title, description, keywords }];
+      })
+    );
+
   const store = createStore<WebWindowManagerState>()(() => ({
     windows: {},
     order: [],
     activeId: null,
     bounds: getFallbackBounds(),
-    favorites: initialFavorites
+    favorites: initialFavorites,
+    messages: resolveMessages(config.messages),
+    entryTexts: buildEntryTexts()
   }));
 
   const runtimes = new Map<string, WindowRuntime>();
@@ -75,6 +99,10 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
   const getWindow = (id: string) => store.getState().windows[id];
   const isOpen = (id: string) => getWindow(id)?.status === 'open';
   const getEntry = (key: string): WebWindowRegistryEntry | undefined => registry[key as WebWindowKey<R>];
+  const getEntryText = (key: string): WebWindowEntryText | undefined => {
+    const { entryTexts } = store.getState();
+    return Object.hasOwn(entryTexts, key) ? entryTexts[key] : undefined;
+  };
 
   // ---------------------------------------------------------------------------------------------
   // State updates
@@ -151,6 +179,7 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
    */
   const updateWindow = (id: string, patch: WebWindowUpdate) => {
     const { bounds } = store.getState();
+    if (patch.title !== undefined) setCustomTitle(id, patch.title);
     patchWindow(id, (instance) => {
       const { title, icon, className, chrome, closable, showInDock, anchor, aspectRatio, opacity, ...rectPatch } = patch;
       const isMove = rectPatch.x !== undefined || rectPatch.y !== undefined;
@@ -207,6 +236,15 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
   // Opening and closing
   // ---------------------------------------------------------------------------------------------
 
+  /** A title from options or `setTitle` wins over the registry title, also after `refreshEntryTexts`. */
+  const setCustomTitle = (id: string, title: WebWindowOptions['title']) => {
+    const runtime = runtimes.get(id);
+    if (!runtime) return;
+    runtime.hasCustomTitle = true;
+    if (typeof title === 'string') runtime.snapshotOptions.title = title;
+    else delete runtime.snapshotOptions.title;
+  };
+
   const getHandle = (id: string): WebWindowHandle | null => {
     const runtime = runtimes.get(id);
     if (!runtime) return null;
@@ -255,6 +293,7 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
       guards: new Set(),
       beforeClose: options.beforeClose,
       onClose: options.onClose,
+      hasCustomTitle: options.title !== undefined,
       snapshotOptions: pickSnapshotOptions(callOptions)
     };
   };
@@ -280,8 +319,7 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
             ...(callOptions.icon !== undefined && { icon: callOptions.icon })
           }
         }));
-        const runtime = runtimes.get(existing.id);
-        if (runtime && typeof callOptions.title === 'string') runtime.snapshotOptions.title = callOptions.title;
+        if (callOptions.title !== undefined) setCustomTitle(existing.id, callOptions.title);
       }
       focusWindow(existing.id);
       return getHandle(existing.id)!;
@@ -296,7 +334,7 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     }
 
     const id = options.id ?? createWindowId(key);
-    const windowConfig = resolveConfig(options, entry, layout);
+    const windowConfig = resolveConfig(options, { ...entry, title: getEntryText(key)?.title ?? entry.title }, layout);
     const view = options.view ?? 'normal';
     const instance: WebWindowInstance = {
       id,
@@ -453,15 +491,42 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
 
   const getDockTarget = (id: string) => dockTargets.get(id) ?? null;
 
-  let searchableEntries: WebWindowSearchEntry<WebWindowKey<R>>[] | undefined;
+  // Rebuilt only when the entry texts change (`refreshEntryTexts`), so search indexes stay cached.
+  let searchable: { texts: Record<string, WebWindowEntryText>; entries: WebWindowSearchEntry<WebWindowKey<R>>[] } | undefined;
   const getSearchableEntries = () => {
-    searchableEntries ??= (Object.keys(registry) as WebWindowKey<R>[])
-      .filter((key) => registry[key].searchable !== false)
-      .map((key) => {
-        const { title, description, keywords = [], category, icon } = registry[key];
-        return { key, title, description, keywords, category, icon };
-      });
-    return searchableEntries;
+    const { entryTexts } = store.getState();
+    if (searchable?.texts !== entryTexts) {
+      const entries = (Object.keys(registry) as WebWindowKey<R>[])
+        .filter((key) => registry[key].searchable !== false)
+        .map((key) => {
+          const { category, icon } = registry[key];
+          return { key, ...entryTexts[key], category, icon };
+        });
+      searchable = { texts: entryTexts, entries };
+    }
+    return searchable.entries;
+  };
+
+  // ---------------------------------------------------------------------------------------------
+  // Texts (package messages and translated registry texts)
+  // ---------------------------------------------------------------------------------------------
+
+  const getMessages = () => store.getState().messages;
+  const setMessages = (messages: WebWindowMessagesInput) => store.setState({ messages: resolveMessages(messages) });
+
+  /** Open windows without their own title switch to the new registry title. */
+  const refreshEntryTexts = () => {
+    const entryTexts = buildEntryTexts();
+    store.setState((state) => {
+      let windows = state.windows;
+      for (const [id, instance] of Object.entries(state.windows)) {
+        const title = entryTexts[instance.key]?.title;
+        if (title === undefined || title === instance.config.title || runtimes.get(id)?.hasCustomTitle !== false) continue;
+        if (windows === state.windows) windows = { ...state.windows };
+        windows[id] = { ...instance, config: { ...instance.config, title } };
+      }
+      return { entryTexts, windows };
+    });
   };
 
   return {
@@ -485,6 +550,10 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     getHandle,
     isOpen,
     getSearchableEntries,
+    getEntryText,
+    refreshEntryTexts,
+    getMessages,
+    setMessages,
     getFavorites,
     isFavorite,
     setFavorite,

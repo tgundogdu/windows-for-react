@@ -21,7 +21,8 @@ export default defineConfig({
       ...(usePackageSource
         ? [
             { find: /^react-web-windows$/, replacement: path.join(packageSource, 'index.ts') },
-            { find: /^react-web-windows\/styles\.css$/, replacement: path.join(packageSource, 'styles.css') }
+            { find: /^react-web-windows\/styles\.css$/, replacement: path.join(packageSource, 'styles.css') },
+            { find: /^react-web-windows\/locales\/(.+)$/, replacement: path.join(packageSource, 'locales/$1.ts') }
           ]
         : []),
       { find: '@', replacement: path.resolve(import.meta.dirname, './src') }

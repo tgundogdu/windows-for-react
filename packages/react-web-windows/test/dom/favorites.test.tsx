@@ -210,9 +210,12 @@ describe('favorite button in the default title bar', () => {
     expect(screen.getAllByRole('button', { name: 'Remove from favorites' })).toHaveLength(2);
   });
 
-  it('uses custom labels', () => {
-    const manager = createTestManager({ favorites: { initial: ['plain'] } });
-    render(<WebWindowHost manager={manager} labels={{ addFavorite: 'Favorilere ekle', removeFavorite: 'Favorilerden çıkar' }} />);
+  it('uses the manager messages', () => {
+    const manager = createTestManager({
+      favorites: { initial: ['plain'] },
+      messages: { window: { addFavorite: 'Favorilere ekle', removeFavorite: 'Favorilerden çıkar' } }
+    });
+    render(<WebWindowHost manager={manager} />);
     openPlain(manager);
     expect(screen.getByRole('button', { name: 'Favorilerden çıkar' })).toBeTruthy();
   });

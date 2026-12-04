@@ -46,6 +46,8 @@ export const webWindows = createWebWindows({
   layout: { placement: 'smart' },
   defaults: { favoritable: true },
   favorites: { initial: loadFavorites(), onChange: saveFavorites },
+  messages: tr,                                   // import { tr } from 'react-web-windows/locales/tr'
+  getEntryText: (key) => ({ title: t(`modules.${key}.title`) }),
   onLimitExceeded: ({ key, maxInstances }) => toast(`${key}: en fazla ${maxInstances}`),
 });
 
@@ -69,7 +71,7 @@ useWebWindowCloseGuard(() => confirm('Kaydedilmemiş değişiklikler var. Kapat�
   ve hook'lar döndürür. Provider gerekmez; `openWindow` React dışından da çağrılır. Birden fazla manager birlikte
   çalışabilir (ör. çalışma alanı + her şeyin üstündeki diyaloglar).
 - **Serileştirilebilir state, ayrı runtime.** Store yalnızca JSON'a çevrilebilir veri tutar:
-  `{ windows, order, activeId, bounds, favorites }`. Sonuç Promise'leri, close guard'lar, dock hedefleri ve
+  `{ windows, order, activeId, bounds, favorites, messages, entryTexts }`. Sonuç Promise'leri, close guard'lar, dock hedefleri ve
   kaldırma zamanlayıcıları store dışındaki map'lerde durur.
 - **Tip güvenli registry.** Props tipi bileşenden çıkarılır; zorunlu prop'u olmayan modüllerde `props` argümanı
   opsiyoneldir. Yanlış key derleme hatasıdır. `openByKey` dinamik key'ler (arama, route, snapshot) için tipsiz
@@ -90,8 +92,8 @@ useWebWindowCloseGuard(() => confirm('Kaydedilmemiş değişiklikler var. Kapat�
   pencere kaldırılır.
 - **Limit.** `maxInstances` dolunca o key'in en üstteki penceresi öne gelir ve `onLimitExceeded` çağrılır.
   Paket kendi başına toast göstermez.
-- **Bağımlılık hijyeni.** Pakette yalnızca relative import; `@/` alias, ikon kütüphanesi, shadcn ve i18n yok.
-  Metinler `labels` prop'larıyla verilir (varsayılan İngilizce).
+- **Bağımlılık hijyeni.** Pakette yalnızca relative import; `@/` alias, ikon kütüphanesi, shadcn ve i18n
+  kütüphanesi yok. Metinler manager'daki tek sözlükten gelir (bkz. Dil desteği).
 - **Dışarı açılan isimler önekli.** Uygulamanın kendi isimleriyle çakışmasın diye:
 
   | Yer | Biçim | Örnek |
@@ -116,7 +118,6 @@ useWebWindowCloseGuard(() => confirm('Kaydedilmemiş değişiklikler var. Kapat�
 | `contained` | `false` (varsayılan): katman `document.body`'ye portal edilir, `position: fixed`, tüm viewport. `true`: en yakın konumlandırılmış ebeveynin içinde, `position: absolute` |
 | `portalContainer` | `contained` değilken portal hedefi |
 | `classNames` | `layer`, `backdrop`, `frame`, `header`, `title`, `controls`, `content` slotları |
-| `labels` | Başlık butonu metinleri (`minimize`, `maximize`, `restore`, `close`, `addFavorite`, `removeFavorite`) |
 | `loadingFallback`, `renderError` | Lazy modül yüklenirken ve modül hata verince gösterilen içerik |
 
 - Katman `pointer-events: none`; pencereler ve backdrop `auto`. Pencere açıkken arkadaki sayfa tıklanabilir
@@ -140,7 +141,7 @@ chrome?: 'default' | 'none' | ComponentType<WebWindowChromeProps>   // varsayıl
 | `window` | `id`, `key`, `title`, `titleId`, `icon`, `view`, `isActive`, `layer` |
 | `controls` | `close`, `minimize`, `toggleMaximize`, `toggleFavorite`; `canClose`, `canMinimize`, `canMaximize`, `canFavorite`, `isFavorite` |
 | `dragHandleProps` | Sürükleme alanına yayılır; maximize iken veya `draggable: false` iken sürüklemeyi kapatır |
-| `labels` | Host'tan gelen buton metinleri |
+| `messages` | Manager'ın güncel metinleri (`WebWindowMessages`); dil değişince yeni nesne gelir |
 | `children` | Modül içeriği (error boundary + Suspense içinde) |
 
 - Paket yalnızca `'default'` ve `'none'` tasarımlarını ve bu sözleşmeyi sağlar; hazır yapı taşı bileşen yoktur.
@@ -161,7 +162,7 @@ chrome?: 'default' | 'none' | ComponentType<WebWindowChromeProps>   // varsayıl
 | `groupBy` | `'none'` (varsayılan), `'key'` veya `(window) => string` |
 | `display` | `'label'` veya `'icon'`; `left`/`right`'ta varsayılan `'icon'` |
 | `actions` | `true` (Basamakla, Döşe, Tümünü kapat), `false` veya özel eylem dizisi (`defaultWebWindowDockActions` ile birleştirilebilir) |
-| `labels`, `className`, `itemClassName`, `emptyText` | Metinler ve stil |
+| `className`, `itemClassName`, `emptyText` | Stil ve boş durum içeriği (metinler manager'dan gelir) |
 
 - Tek pencere: tıklama odaklar, aktifse küçültür. Label modunda sağda kapat (X); ikon modunda hover kartında
   başlık + X. İkon yoksa başlığın baş harfi.
@@ -319,6 +320,39 @@ Favori bir **registry key'idir** (modül), açık pencere değil; favoriden her 
 - Pencere içinden `useWebWindow().isFavorite` ve `toggleFavorite`.
 - `favoritable: true` varsayılan başlık çubuğuna yıldız butonu ekler (`aria-pressed`, `--rww-favorite-fg`).
 
+### Dil desteği
+
+Paketin render ettiği tüm metinler tek, tipli bir sözlükte durur; i18n kütüphanesine bağımlılık yoktur, uygulama
+hangi aracı kullanıyorsa onunla çalışır.
+
+```ts
+type WebWindowMessages = {
+  window: { minimize; maximize; restore; close; addFavorite; removeFavorite };   // varsayılan chrome
+  dock: { windowActions; cascade; tile; closeAll; closeWindow; closeGroup };     // WebWindowDock, hazır eylemler
+  fallback: { loading; errorTitle; retry };                                       // varsayılan Suspense/hata içeriği
+};
+```
+
+- **Hazır diller.** 17 paket, her biri ayrı giriş noktası (`react-web-windows/locales/<kod>`); yalnızca import
+  edilen dil bundle'a girer: `en` (varsayılan), `tr`, `de`, `fr`, `es`, `it`, `pt-BR` (`ptBR`), `nl`, `pl`, `ru`,
+  `uk`, `ja`, `ko`, `zh-CN` (`zhCN`), `sv`, `hi`, `id`. Dil paketleri düz veridir, `'use client'` taşımaz.
+- **Manager seviyesinde.** `createWebWindows({ messages })` ve çalışma anında `setMessages(messages)`;
+  `getMessages()`. Kısmi sözlük verilebilir, eksik metinler İngilizce'den tamamlanır (önceki dilden değil).
+  Mesajlar store'dadır: değişince host, chrome'lar, dock ve yedek içerikler yeniden render olur, modül içerikleri
+  olmaz. Ayrı `labels` prop'u yoktur; tek yöntem `messages`'tır.
+- **Registry metinleri.** `getEntryText: (key, entry) => Partial<{ title, description, keywords }>` uygulamanın
+  `t` fonksiyonunu çağırır; döndürülmeyen alanlar registry'deki değerde kalır. Sonuçlar store'da `entryTexts`
+  olarak tutulur; `getEntryText(key)` okur, `refreshEntryTexts()` dil değişince yeniden hesaplar.
+- **Etkilenenler.** Yeni açılan pencerelerin başlığı, dock grupları (`groupBy: 'key'`), `useWebWindowFavorites`,
+  `getSearchableEntries` / `useWebWindowSearch`. Açık pencerelerin başlığı da güncellenir; kendi başlığıyla
+  açılanlar (`title` seçeneği, `ifExists: 'update'` ile başlık, `setTitle`) korunur.
+- **Snapshot.** Düzen kaydı yalnızca pencerenin kendi başlığını saklar; registry başlıklı pencereler geri
+  yüklenince o anki dilin başlığını alır.
+- **Özel arayüz.** Özel chrome metinleri `messages` prop'uyla alır; özel dock `useWebWindowMessages(manager)` ile.
+  `defaultWebWindowDockActions(manager)` güncel mesajlarla etiketlenir.
+- **Kapsam dışı.** Çoğul ekleri/ICU formatları, tarayıcı dilini otomatik algılama ve RTL düzeni (Arapça,
+  İbranice) yoktur.
+
 ### Render performansı
 
 Kural: pencere özellikleri (odak, z-index, konum, görünüm, alan boyutu) değişince modül içeriği render olmaz.
@@ -362,11 +396,13 @@ Paket:
 ```
 packages/react-web-windows/
 ├── src/
-│   ├── index.ts                     # public API (tek giriş noktası)
+│   ├── index.ts                     # public API (ana giriş noktası)
 │   ├── create-web-windows.ts        # fabrika: sorgular, state güncelleme, görünüm komutları,
-│   │                                # açma/kapama, snapshot, favoriler, kayıtlar
+│   │                                # açma/kapama, snapshot, favoriler, metinler, kayıtlar
 │   ├── manager/                     # types, resolve-config, geometry, snapshot
 │   ├── registry.ts, types.ts, defaults.ts
+│   ├── messages.ts                  # WebWindowMessages tipi, İngilizce ile tamamlama
+│   ├── locales/                     # 17 dil paketi; her biri ayrı giriş noktası (locales/<kod>)
 │   ├── placement.ts                 # center / cascade / smart, anchor, clamp, arrange
 │   ├── animations.ts                # preset'ler, minimize/restore, FLIP
 │   ├── z-order.ts, search.ts, context.ts
@@ -375,6 +411,7 @@ packages/react-web-windows/
 │   │                                # window-content, window-boundary, window-dock, dock-actions,
 │   │                                # dock-popover, window-drag-handle, host-context
 │   ├── hooks/                       # use-window, use-before-close, use-window-search, use-window-favorites,
+│   │                                # use-window-messages,
 │   │                                # use-dock-groups, use-hover-popover, use-modal-focus,
 │   │                                # use-window-view-animation, use-aspect-ratio-lock
 │   ├── primitives/                  # icon-button, inline SVG ikonlar
@@ -393,11 +430,12 @@ Kök script'ler: `dev` (iki demo birlikte, concurrently), `dev:playground`, `dev
 ## Demolar
 
 Demolar paketi kaynaktan kullanır (anında HMR); `USE_PACKAGE_DIST=1` ile build edilmiş paketle derlenebilir.
-İkisi de Vite + React 19 + Tailwind v4 + shadcn/ui, varsayılan koyu tema.
+İkisi de Vite + React 19 + Tailwind v4 + shadcn/ui, varsayılan koyu tema. Router demo paket metinlerini
+`react-web-windows/locales/tr` dil paketiyle Türkçe gösterir; playground çok dillidir (aşağıda).
 
 ### Playground
 
-- Üstte logo, Ctrl+K modül araması (shadcn Command) ve örnek kullanıcı. Altında menü çubuğu: başta
+- Üstte logo, Ctrl+K modül araması (shadcn Command), dil seçici ve örnek kullanıcı. Altında menü çubuğu: başta
   **Generator**, iç içe modül menüleri, en sonda Yardım; sağda **Favoriler** menüsü.
 - Çalışma alanı `contained` host; arka plan gri tonlu noktalı ızgara. Dock varsayılan olarak sağda, dikey ve
   aşağı hizalı.
@@ -412,6 +450,15 @@ Demolar paketi kaynaktan kullanır (anında HMR); `USE_PACKAGE_DIST=1` ile build
   satış grafiği, dosya gezgini, onay ve kayıt formu diyalogları (sonuç döndürür), renk seçici, hakkında, toast,
   sabit bildirim (anchor), görsel (en-boy oranı), responsive modül (`@container`), yapışkan not (chrome yok),
   ayarlar, pencere denetçisi, hata testi (error boundary), yavaş modül (Suspense).
+- **Dil desteği** (react-i18next): İngilizce (varsayılan), İspanyolca, Türkçe; seçim localStorage'da saklanır.
+  - Namespace'ler: `common` (kabuk, menü, arama, favoriler), `modules` (pencere içerikleri), `generator`,
+    `registry` (modül başlık/açıklama/anahtar kelimeleri; İngilizcesi `registry.ts`'in kendisi). Anahtarlar
+    İngilizce kaynaktan tiplenir; diğer diller `typeof` kaynak ile eksiksiz olmak zorundadır.
+  - Dil değişince manager `setMessages` (paketin 17 dil paketinden) ve `refreshEntryTexts` (`getEntryText`
+    registry namespace'ini okur) ile güncellenir: dock, favoriler, arama ve açık pencere başlıkları da değişir.
+  - Kendi başlığıyla açılan örnek pencereler başlığı `titleKey` prop'undan yeniden kurar. Kullanım kılavuzu
+    her dil için ayrı içerik dosyasıdır (`modules/docs/content/<dil>.tsx`). Modal diyaloglar açıldıkları dilde
+    kalır.
 - Örnek özel chrome'lar: `mac` ve `compact`.
 - **Kullanım Kılavuzu** modülü (tam alan açılır): kurulum, host ve `contained`, pencere açma, diyaloglar, pencere
   içinden kontrol, seçenekler, manager ayarları ve API, dock, router, responsive, düzen kaydetme, favoriler,

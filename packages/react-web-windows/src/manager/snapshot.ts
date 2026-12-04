@@ -78,8 +78,8 @@ export const buildSnapshot = ({ instances, activeId, bounds, getSnapshotOptions 
       view: instance.view,
       restoreView: instance.restoreView,
       options: {
+        // Holds `title` only when the window got its own (option, `setTitle`); registry titles follow the language.
         ...getSnapshotOptions(instance.id),
-        ...(typeof instance.config.title === 'string' && { title: instance.config.title }),
         // Runtime changes (dragging releases the anchor) win over the original options.
         anchor: instance.config.anchor ?? undefined
       }

@@ -1,5 +1,6 @@
 import { CircleCheckIcon, CircleXIcon, InfoIcon, TriangleAlertIcon, XIcon, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useWebWindow } from "react-web-windows";
 
@@ -24,6 +25,7 @@ const TONE_STYLES: Record<ToastTone, { icon: LucideIcon; className: string }> = 
 /** Toast-looking window: closes itself when the progress bar runs out. */
 export const Toast = ({ message, tone = "info", duration = 4000 }: ToastProps) => {
   const { close } = useWebWindow();
+  const { t } = useTranslation("modules");
   const progressRef = useRef<HTMLDivElement>(null);
   const countdownRef = useRef<Animation | null>(null);
   const { icon: Icon, className: toneClassName } = TONE_STYLES[tone];
@@ -52,7 +54,7 @@ export const Toast = ({ message, tone = "info", duration = 4000 }: ToastProps) =
       <p className="line-clamp-2 leading-snug">{message}</p>
       <button
         type="button"
-        aria-label="Kapat"
+        aria-label={t("toast.close")}
         className="absolute top-2 right-2 rounded-md p-1 text-muted-foreground hover:bg-accent"
         onClick={() => close()}
       >

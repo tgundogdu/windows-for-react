@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { WebWindowLayoutSnapshot } from "react-web-windows";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +10,7 @@ import { Field, Section } from "./fields";
 
 /** Arrangement, bulk closing and layout snapshots. */
 export const LayoutTab = () => {
+  const { t } = useTranslation("generator");
   const snapshot = webWindows.useLayoutSnapshot();
   const [snapshotInput, setSnapshotInput] = useState("");
 
@@ -16,13 +18,13 @@ export const LayoutTab = () => {
     try {
       restoreLayout(JSON.parse(snapshotInput) as WebWindowLayoutSnapshot);
     } catch {
-      showToast({ tone: "error", message: "Snapshot geçerli bir JSON değil." });
+      showToast({ tone: "error", message: t("layout.invalidSnapshot") });
     }
   };
 
   return (
     <div className="grid gap-4">
-      <Section title="Düzenle ve kapat">
+      <Section title={t("layout.arrangeSection")}>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => webWindows.arrange("cascade")}>arrange("cascade")</Button>
           <Button size="sm" variant="outline" onClick={() => webWindows.arrange("tile")}>arrange("tile")</Button>
@@ -31,32 +33,30 @@ export const LayoutTab = () => {
             closeAll({"{ force: true }"})
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          closeAll, closable: false pencereleri atlar; force hepsini kapatır. Anchor'lı pencereler düzenlenmez.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("layout.closeAllHint")}</p>
       </Section>
 
-      <Section title="Layout snapshot">
+      <Section title={t("layout.snapshotSection")}>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={saveLayout}>localStorage'a kaydet</Button>
-          <Button size="sm" variant="outline" onClick={restoreSavedLayout}>localStorage'dan aç</Button>
+          <Button size="sm" variant="outline" onClick={saveLayout}>{t("layout.saveToStorage")}</Button>
+          <Button size="sm" variant="outline" onClick={restoreSavedLayout}>{t("layout.loadFromStorage")}</Button>
           <Button size="sm" variant="outline" onClick={() => setSnapshotInput(JSON.stringify(snapshot, null, 2))}>
-            Güncel snapshot'ı aşağı kopyala
+            {t("layout.copySnapshot")}
           </Button>
         </div>
-        <Field label={`useLayoutSnapshot() — canlı (${snapshot.windows.length} pencere)`}>
+        <Field label={t("layout.liveSnapshot", { count: snapshot.windows.length })}>
           <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">{JSON.stringify(snapshot, null, 2)}</pre>
         </Field>
         <Field label="restoreLayout(snapshot)">
           <Textarea
             className="min-h-28 font-mono text-xs"
             value={snapshotInput}
-            placeholder="Snapshot JSON'ı yapıştırın; açık olan id'ler atlanır."
+            placeholder={t("layout.restorePlaceholder")}
             onChange={(event) => setSnapshotInput(event.target.value)}
           />
         </Field>
         <Button size="sm" className="justify-self-start" disabled={!snapshotInput.trim()} onClick={restoreFromInput}>
-          Geri yükle
+          {t("layout.restore")}
         </Button>
       </Section>
     </div>

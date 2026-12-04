@@ -69,7 +69,7 @@ export const buildWebWindowDockGroups = (
       const isKeyGroup = groupBy === 'key';
       group = {
         id: groupId,
-        title: groupBy === 'none' ? window.config.title : isKeyGroup ? (entry?.title ?? groupId) : groupId,
+        title: groupBy === 'none' ? window.config.title : isKeyGroup ? (manager.getEntryText(window.key)?.title ?? groupId) : groupId,
         icon:
           isKeyGroup && entry?.icon ? createElement(entry.icon, { className: 'rww-icon' }) : window.config.icon,
         windows: [],
@@ -92,5 +92,11 @@ export const buildWebWindowDockGroups = (
 export const useWebWindowDockGroups = (manager: AnyWebWindowManager, { groupBy = 'none' }: WebWindowDockGroupsOptions = {}) => {
   const windows = useDockWindows(manager);
   const activeId = useStore(manager.store, (state) => state.activeId);
-  return useMemo(() => buildWebWindowDockGroups(manager, windows, activeId, groupBy), [manager, windows, activeId, groupBy]);
+  // Key groups show registry titles, which change with `refreshEntryTexts`.
+  const entryTexts = useStore(manager.store, (state) => state.entryTexts);
+  return useMemo(
+    () => buildWebWindowDockGroups(manager, windows, activeId, groupBy),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- entryTexts is read through the manager
+    [manager, windows, activeId, groupBy, entryTexts]
+  );
 };

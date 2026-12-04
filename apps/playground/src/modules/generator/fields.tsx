@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -72,15 +73,13 @@ export const TextField = ({ label, value, onChange, placeholder, type = "text", 
 /** `'default'` leaves the option out so the registry / library default applies. */
 export type TriState = "default" | "on" | "off";
 
-const TRI_STATE_OPTIONS: Option<TriState>[] = [
-  { value: "default", label: "Varsayılan" },
-  { value: "on", label: "Açık" },
-  { value: "off", label: "Kapalı" },
-];
+const TRI_STATES: TriState[] = ["default", "on", "off"];
 
-export const TriStateField = ({ label, value, onChange, hint }: { label: string; value: TriState; onChange: (value: TriState) => void; hint?: string }) => (
-  <SelectField label={label} value={value} options={TRI_STATE_OPTIONS} onChange={onChange} hint={hint} />
-);
+export const TriStateField = ({ label, value, onChange, hint }: { label: string; value: TriState; onChange: (value: TriState) => void; hint?: string }) => {
+  const { t } = useTranslation("generator");
+  const options = TRI_STATES.map((state) => ({ value: state, label: t(`triState.${state}`) }));
+  return <SelectField label={label} value={value} options={options} onChange={onChange} hint={hint} />;
+};
 
 export const SwitchField = ({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (checked: boolean) => void; hint?: string }) => (
   <label className="flex items-center justify-between gap-3 text-sm" title={hint}>

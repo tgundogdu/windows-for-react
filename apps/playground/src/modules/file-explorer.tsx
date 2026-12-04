@@ -1,31 +1,56 @@
 import { ChevronRightIcon, FileImageIcon, FileTextIcon, FolderIcon } from "lucide-react";
 import { useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { webWindows } from "@/app/web-windows";
 import { cn } from "@/lib/utils";
 
+/** `key` is stable across languages (used for window ids); `name` is the translated label. */
 type FileNode =
-  | { type: "folder"; name: string; children: FileNode[] }
-  | { type: "text"; name: string; content: string }
-  | { type: "image"; name: string };
+  | { type: "folder"; key: string; name: string; children: FileNode[] }
+  | { type: "text"; key: string; name: string; content: string }
+  | { type: "image"; key: string; name: string };
 
-const TREE: FileNode[] = [
+type ModulesT = TFunction<"modules">;
+
+const buildTree = (t: ModulesT): FileNode[] => [
   {
     type: "folder",
-    name: "Belgeler",
+    key: "documents",
+    name: t("fileExplorer.files.documents"),
     children: [
-      { type: "text", name: "toplanti-notlari.txt", content: "Pazartesi 10:00 — sprint planlama." },
-      { type: "text", name: "fikirler.txt", content: "Pencereleri gruplayan bir dock." },
-      { type: "folder", name: "Arşiv", children: [{ type: "text", name: "2025.txt", content: "Eski kayıtlar." }] },
+      {
+        type: "text",
+        key: "meeting-notes",
+        name: t("fileExplorer.files.meetingNotes"),
+        content: t("fileExplorer.files.meetingNotesContent"),
+      },
+      { type: "text", key: "ideas", name: t("fileExplorer.files.ideas"), content: t("fileExplorer.files.ideasContent") },
+      {
+        type: "folder",
+        key: "archive",
+        name: t("fileExplorer.files.archive"),
+        children: [{ type: "text", key: "2025", name: "2025.txt", content: t("fileExplorer.files.archiveContent") }],
+      },
     ],
   },
-  { type: "folder", name: "Resimler", children: [{ type: "image", name: "manzara.jpg" }, { type: "image", name: "logo.png" }] },
-  { type: "text", name: "beni-oku.txt", content: "Dosyaya çift tıklayınca uygun modül açılır." },
+  {
+    type: "folder",
+    key: "pictures",
+    name: t("fileExplorer.files.pictures"),
+    children: [
+      { type: "image", key: "landscape", name: t("fileExplorer.files.landscape") },
+      { type: "image", key: "logo", name: "logo.png" },
+    ],
+  },
+  { type: "text", key: "readme", name: t("fileExplorer.files.readme"), content: t("fileExplorer.files.readmeContent") },
 ];
 
 /** Opens other modules: one window per file (`id` per path, so the same file is focused, not duplicated). */
 const openFile = (node: FileNode, path: string) => {
   if (node.type === "text") {
-    webWindows.openWindow("notes", { initialText: node.content }, { id: `file:${path}`, title: node.name });
+    // `title` covers the first render; `fileName` keeps the title (with the notes "•" marker) afterwards.
+    webWindows.openWindow("notes", { initialText: node.content, fileName: node.name }, { id: `file:${path}`, title: node.name });
   }
   if (node.type === "image") {
     webWindows.openWindow("image-viewer", {}, { id: `file:${path}`, title: node.name, aspectRatio: 16 / 9, width: 480 });
@@ -54,7 +79,7 @@ const TreeItem = ({ node, path, depth }: { node: FileNode; path: string; depth: 
       {node.type === "folder" && isOpen && (
         <ul>
           {node.children.map((child) => (
-            <TreeItem key={child.name} node={child} path={`${path}/${child.name}`} depth={depth + 1} />
+            <TreeItem key={child.key} node={child} path={`${path}/${child.key}`} depth={depth + 1} />
           ))}
         </ul>
       )}
@@ -62,13 +87,18 @@ const TreeItem = ({ node, path, depth }: { node: FileNode; path: string; depth: 
   );
 };
 
-export const FileExplorer = () => (
-  <div className="flex h-full flex-col">
-    <p className="border-b px-3 py-2 text-xs text-muted-foreground">Dosyayı açmak için çift tıklayın.</p>
-    <ul className="min-h-0 flex-1 overflow-auto p-1">
-      {TREE.map((node) => (
-        <TreeItem key={node.name} node={node} path={node.name} depth={0} />
-      ))}
-    </ul>
-  </div>
-);
+export const FileExplorer = () => {
+  const { t } = useTranslation("modules");
+  const tree = buildTree(t);
+
+  return (
+    <div className="flex h-full flex-col">
+      <p className="border-b px-3 py-2 text-xs text-muted-foreground">{t("fileExplorer.hint")}</p>
+      <ul className="min-h-0 flex-1 overflow-auto p-1">
+        {tree.map((node) => (
+          <TreeItem key={node.key} node={node} path={node.key} depth={0} />
+        ))}
+      </ul>
+    </div>
+  );
+};

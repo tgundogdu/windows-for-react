@@ -6,6 +6,7 @@ import {
   UserRoundIcon,
 } from "lucide-react";
 import { createWebWindows, defineWebWindowRegistry } from "react-web-windows";
+import { tr } from "react-web-windows/locales/tr";
 import { ConfirmDeleteWindow } from "@/windows/confirm-delete-window";
 import { CustomerWindow } from "@/windows/customer-window";
 import { NotesWindow } from "@/windows/notes-window";
@@ -69,6 +70,7 @@ const registry = defineWebWindowRegistry({
 export const webWindows = createWebWindows({
   registry,
   layout: { placement: "cascade", gap: 12 },
+  messages: tr,
 });
 
 // Unique ids: opening the same customer/order again focuses the existing window.

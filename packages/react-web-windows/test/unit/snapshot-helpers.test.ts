@@ -109,7 +109,7 @@ describe('buildSnapshot', () => {
           rect: { x: 10, y: 20, width: 300, height: 200 },
           view: 'normal',
           restoreView: 'normal',
-          options: { resizable: false, title: 'Notes' }
+          options: { resizable: false }
         },
         {
           id: 'b',
@@ -118,7 +118,7 @@ describe('buildSnapshot', () => {
           rect: { x: 10, y: 20, width: 300, height: 200 },
           view: 'minimized',
           restoreView: 'maximized',
-          options: { resizable: false, title: 'Notes' }
+          options: { resizable: false }
         }
       ]
     });
@@ -138,16 +138,13 @@ describe('buildSnapshot', () => {
     });
   });
 
-  it('uses the current string title over the original option title', () => {
-    const instance = createInstance('a', { title: 'Renamed' });
-    const snapshot = buildSnapshot({ instances: [instance], activeId: null, bounds, getSnapshotOptions: () => ({ title: 'Original' }) });
-    expect(snapshot.windows[0].options.title).toBe('Renamed');
-  });
+  it('takes the title from the snapshot options only, so registry titles follow the language on restore', () => {
+    const instance = createInstance('a');
+    const withOwnTitle = buildSnapshot({ instances: [instance], activeId: null, bounds, getSnapshotOptions: () => ({ title: 'Own' }) });
+    expect(withOwnTitle.windows[0].options.title).toBe('Own');
 
-  it('keeps the original option title when the current title is not a string', () => {
-    const instance = createInstance('a', { title: createElement('b', null, 'Bold') });
-    const snapshot = buildSnapshot({ instances: [instance], activeId: null, bounds, getSnapshotOptions: () => ({ title: 'Original' }) });
-    expect(snapshot.windows[0].options.title).toBe('Original');
+    const withRegistryTitle = buildSnapshot({ instances: [instance], activeId: null, bounds, getSnapshotOptions: () => undefined });
+    expect(withRegistryTitle.windows[0].options).not.toHaveProperty('title');
   });
 
   it('uses the current anchor and drops a released one', () => {

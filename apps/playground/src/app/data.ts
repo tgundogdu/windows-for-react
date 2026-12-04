@@ -1,3 +1,5 @@
+import { getIntlLocale } from '@/i18n';
+
 export type Customer = {
   id: string;
   name: string;
@@ -18,4 +20,4 @@ export const CUSTOMERS: Customer[] = [
 export const findCustomer = (id: string): Customer | undefined => CUSTOMERS.find((customer) => customer.id === id);
 
 export const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
+  new Intl.NumberFormat(getIntlLocale(), { style: 'currency', currency: 'TRY' }).format(value);

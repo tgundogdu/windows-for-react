@@ -4,10 +4,12 @@ import { useWebWindowDockGroups, type WebWindowDockGroup, type WebWindowDockGrou
 import { CloseIcon, LayoutIcon } from '../primitives/icons';
 import { cx } from '../utils/cx';
 import { handleMenuKeyDown, useHoverPopover } from '../hooks/use-hover-popover';
-import { WEB_WINDOW_DEFAULT_DOCK_LABELS, defaultWebWindowDockActions, type WebWindowDockAction, type WebWindowDockLabels } from './dock-actions';
+import { useWebWindowMessages } from '../hooks/use-window-messages';
+import type { WebWindowMessages } from '../messages';
+import { defaultWebWindowDockActions, type WebWindowDockAction } from './dock-actions';
 import { DockPopover, type PopoverSide } from './dock-popover';
 
-export type { WebWindowDockAction, WebWindowDockLabels };
+export type { WebWindowDockAction };
 
 export type WebWindowDockPosition = 'bottom' | 'top' | 'left' | 'right';
 export type WebWindowDockAlign = 'start' | 'center' | 'end';
@@ -23,7 +25,6 @@ export type WebWindowDockProps = {
   display?: WebWindowDockDisplay;
   /** `true`: built-in actions, `false`: hidden, or your own list. */
   actions?: boolean | WebWindowDockAction[];
-  labels?: Partial<WebWindowDockLabels>;
   className?: string;
   itemClassName?: string;
   /** Rendered when no window is open. */
@@ -39,7 +40,7 @@ type SharedItemProps = {
   manager: AnyWebWindowManager;
   side: PopoverSide;
   display: WebWindowDockDisplay;
-  labels: WebWindowDockLabels;
+  labels: WebWindowMessages['dock'];
   itemClassName?: string;
 };
 
@@ -300,17 +301,17 @@ export const WebWindowDock = ({
   groupBy = 'none',
   display,
   actions = true,
-  labels,
   className,
   itemClassName,
   emptyText
 }: WebWindowDockProps) => {
   const groups = useWebWindowDockGroups(manager, { groupBy });
-  const text = { ...WEB_WINDOW_DEFAULT_DOCK_LABELS, ...labels };
+  // Subscribing here re-renders the dock (and rebuilds the default actions) after `setMessages`.
+  const text = useWebWindowMessages(manager).dock;
   const side = POPOVER_SIDE[position];
   const isVertical = position === 'left' || position === 'right';
   const resolvedDisplay = display ?? (isVertical ? 'icon' : 'label');
-  const actionList = actions === true ? defaultWebWindowDockActions(manager, text) : actions || [];
+  const actionList = actions === true ? defaultWebWindowDockActions(manager) : actions || [];
 
   return (
     <nav

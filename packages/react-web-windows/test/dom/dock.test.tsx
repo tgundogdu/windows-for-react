@@ -2,12 +2,13 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  WEB_WINDOW_DEFAULT_DOCK_LABELS,
   WebWindowDock,
   defaultWebWindowDockActions,
   type WebWindowDockAction,
   type WebWindowDockProps
 } from '../../src';
+import { en } from '../../src/locales/en';
+import { tr } from '../../src/locales/tr';
 import { createTestManager } from '../support/fixtures';
 
 type TestManager = ReturnType<typeof createTestManager>;
@@ -488,9 +489,9 @@ describe('WebWindowDock actions menu', () => {
   });
 
   it('combines defaultWebWindowDockActions with custom actions', async () => {
-    const manager = createTestManager();
+    const manager = createTestManager({ messages: { dock: { tile: 'Grid' } } });
     const mine: WebWindowDockAction = { id: 'mine', label: 'Mine', onSelect: vi.fn() };
-    renderDock(manager, { actions: [...defaultWebWindowDockActions(manager, { tile: 'Grid' }), mine] });
+    renderDock(manager, { actions: [...defaultWebWindowDockActions(manager), mine] });
     open(manager, 'plain');
 
     await userEvent.click(screen.getByRole('button', { name: 'Window actions' }));
@@ -520,10 +521,10 @@ describe('defaultWebWindowDockActions', () => {
   });
 
   it('calls the manager from onSelect', () => {
-    const manager = createTestManager();
+    const manager = createTestManager({ messages: { dock: { cascade: 'Kaskad' } } });
     const arrange = vi.spyOn(manager, 'arrange');
     const closeAll = vi.spyOn(manager, 'closeAll');
-    const [cascade, tile, closeAllAction] = defaultWebWindowDockActions(manager, { cascade: 'Kaskad' });
+    const [cascade, tile, closeAllAction] = defaultWebWindowDockActions(manager);
 
     expect(cascade.label).toBe('Kaskad');
     cascade.onSelect();
@@ -534,9 +535,9 @@ describe('defaultWebWindowDockActions', () => {
   });
 });
 
-describe('WebWindowDock labels', () => {
-  it('has the documented defaults', () => {
-    expect(WEB_WINDOW_DEFAULT_DOCK_LABELS).toEqual({
+describe('WebWindowDock messages', () => {
+  it('has the documented English defaults', () => {
+    expect(en.dock).toEqual({
       windowActions: 'Window actions',
       cascade: 'Cascade',
       tile: 'Tile',
@@ -546,12 +547,11 @@ describe('WebWindowDock labels', () => {
     });
   });
 
-  it('customizes every text, keeping defaults for the rest', async () => {
-    const manager = createTestManager();
-    renderDock(manager, {
-      groupBy: 'key',
-      labels: { windowActions: 'Pencere işlemleri', cascade: 'Basamakla', closeWindow: 'Kapat', closeGroup: 'Grubu kapat' }
+  it('uses the manager messages, keeping English for the missing ones', async () => {
+    const manager = createTestManager({
+      messages: { dock: { windowActions: 'Pencere işlemleri', cascade: 'Basamakla', closeWindow: 'Kapat', closeGroup: 'Grubu kapat' } }
     });
+    renderDock(manager, { groupBy: 'key' });
     open(manager, 'plain');
     open(manager, 'plain');
     open(manager, 'greeting', { name: 'Ada' });
@@ -567,5 +567,36 @@ describe('WebWindowDock labels', () => {
     const menu = screen.getByRole('menu');
     expect(within(menu).getAllByRole('button', { name: 'Kapat' })).toHaveLength(2);
     expect(within(menu).getByRole('menuitem', { name: 'Grubu kapat' })).toBeTruthy();
+  });
+});
+
+describe('WebWindowDock language switch', () => {
+  it('re-renders with setMessages, including the built-in actions', async () => {
+    const manager = createTestManager();
+    renderDock(manager);
+    open(manager, 'plain');
+    expect(screen.getByRole('button', { name: 'Window actions' })).toBeTruthy();
+
+    act(() => manager.setMessages(tr));
+    await userEvent.click(screen.getByRole('button', { name: tr.dock.windowActions }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      tr.dock.cascade,
+      tr.dock.tile,
+      tr.dock.closeAll
+    ]);
+  });
+
+  it('shows translated registry titles in key groups after refreshEntryTexts', () => {
+    let language = 'en';
+    const manager = createTestManager({
+      getEntryText: (key, entry) => (language === 'tr' && key === 'plain' ? { title: 'Sade' } : { title: entry.title })
+    });
+    renderDock(manager, { groupBy: 'key' });
+    open(manager, 'plain', {}, { title: 'Own title' });
+    expect(getDockItem('Plain')).toBeTruthy();
+
+    language = 'tr';
+    act(() => manager.refreshEntryTexts());
+    expect(getDockItem('Sade')).toBeTruthy();
   });
 });

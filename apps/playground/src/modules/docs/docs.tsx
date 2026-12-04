@@ -1,11 +1,16 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { getLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { DOCS_SECTIONS } from "./docs-content";
+import { DOCS_CONTENT } from "./content";
 
 /** Usage guide: section list on the left, scrolling content on the right. Opened maximized. */
 export const Docs = () => {
+  // Subscribes to language changes; section ids are the same in every language, so the active one survives a switch.
+  useTranslation();
+  const { title, sections } = DOCS_CONTENT[getLanguage()];
   const contentRef = useRef<HTMLDivElement>(null);
-  const [activeId, setActiveId] = useState(DOCS_SECTIONS[0].id);
+  const [activeId, setActiveId] = useState(sections[0].id);
 
   const goTo = (id: string) => {
     setActiveId(id);
@@ -19,7 +24,7 @@ export const Docs = () => {
     const container = contentRef.current;
     if (!container) return;
     const top = container.getBoundingClientRect().top + 24;
-    const current = DOCS_SECTIONS.findLast(
+    const current = sections.findLast(
       ({ id }) =>
         (container.querySelector(`#docs-${id}`)?.getBoundingClientRect().top ??
           Infinity) <= top,
@@ -30,7 +35,7 @@ export const Docs = () => {
   return (
     <div className="flex h-full bg-background text-sm">
       <nav className="hidden w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r bg-muted/30 p-3 md:flex">
-        {DOCS_SECTIONS.map(({ id, title }) => (
+        {sections.map(({ id, title: sectionTitle }) => (
           <button
             key={id}
             type="button"
@@ -40,7 +45,7 @@ export const Docs = () => {
               activeId === id && "bg-muted font-medium text-foreground",
             )}
           >
-            {title}
+            {sectionTitle}
           </button>
         ))}
       </nav>
@@ -54,15 +59,15 @@ export const Docs = () => {
             <p className="text-xs font-medium tracking-wide text-primary uppercase">
               react-web-windows
             </p>
-            <h1 className="mt-1 text-2xl font-semibold">Kullanım Kılavuzu</h1>
+            <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
           </header>
-          {DOCS_SECTIONS.map(({ id, title, content }) => (
+          {sections.map(({ id, title: sectionTitle, content }) => (
             <section
               key={id}
               id={`docs-${id}`}
               className="flex scroll-mt-6 flex-col gap-3"
             >
-              <h2 className="border-b pb-2 text-lg font-semibold">{title}</h2>
+              <h2 className="border-b pb-2 text-lg font-semibold">{sectionTitle}</h2>
               {content}
             </section>
           ))}

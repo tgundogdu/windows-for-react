@@ -1,4 +1,5 @@
 import { XIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useWebWindow, WebWindowDragHandle } from 'react-web-windows';
 
 type StickyNoteProps = {
@@ -6,8 +7,9 @@ type StickyNoteProps = {
 };
 
 /** Opened with `chrome: 'none'`: draws its own drag area and close button. */
-export const StickyNote = ({ text = 'Yapışkan not — her zaman üstte.' }: StickyNoteProps) => {
+export const StickyNote = ({ text }: StickyNoteProps) => {
   const { close } = useWebWindow();
+  const { t } = useTranslation('modules');
 
   return (
     <div className="flex h-full flex-col bg-amber-100 text-amber-950">
@@ -15,7 +17,7 @@ export const StickyNote = ({ text = 'Yapışkan not — her zaman üstte.' }: St
         <button
           type="button"
           className="rww-no-drag rounded p-0.5 hover:bg-amber-300"
-          aria-label="Kapat"
+          aria-label={t('stickyNote.close')}
           onClick={() => close()}
         >
           <XIcon className="size-3.5" />
@@ -26,7 +28,7 @@ export const StickyNote = ({ text = 'Yapışkan not — her zaman üstte.' }: St
         contentEditable
         suppressContentEditableWarning
       >
-        {text}
+        {text ?? t('stickyNote.defaultText')}
       </div>
     </div>
   );

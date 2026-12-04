@@ -31,6 +31,74 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./locales/en": {
+      "types": "./dist/locales/en.d.ts",
+      "default": "./dist/locales/en.js"
+    },
+    "./locales/de": {
+      "types": "./dist/locales/de.d.ts",
+      "default": "./dist/locales/de.js"
+    },
+    "./locales/es": {
+      "types": "./dist/locales/es.d.ts",
+      "default": "./dist/locales/es.js"
+    },
+    "./locales/fr": {
+      "types": "./dist/locales/fr.d.ts",
+      "default": "./dist/locales/fr.js"
+    },
+    "./locales/hi": {
+      "types": "./dist/locales/hi.d.ts",
+      "default": "./dist/locales/hi.js"
+    },
+    "./locales/id": {
+      "types": "./dist/locales/id.d.ts",
+      "default": "./dist/locales/id.js"
+    },
+    "./locales/it": {
+      "types": "./dist/locales/it.d.ts",
+      "default": "./dist/locales/it.js"
+    },
+    "./locales/ja": {
+      "types": "./dist/locales/ja.d.ts",
+      "default": "./dist/locales/ja.js"
+    },
+    "./locales/ko": {
+      "types": "./dist/locales/ko.d.ts",
+      "default": "./dist/locales/ko.js"
+    },
+    "./locales/nl": {
+      "types": "./dist/locales/nl.d.ts",
+      "default": "./dist/locales/nl.js"
+    },
+    "./locales/pl": {
+      "types": "./dist/locales/pl.d.ts",
+      "default": "./dist/locales/pl.js"
+    },
+    "./locales/pt-BR": {
+      "types": "./dist/locales/pt-BR.d.ts",
+      "default": "./dist/locales/pt-BR.js"
+    },
+    "./locales/ru": {
+      "types": "./dist/locales/ru.d.ts",
+      "default": "./dist/locales/ru.js"
+    },
+    "./locales/sv": {
+      "types": "./dist/locales/sv.d.ts",
+      "default": "./dist/locales/sv.js"
+    },
+    "./locales/tr": {
+      "types": "./dist/locales/tr.d.ts",
+      "default": "./dist/locales/tr.js"
+    },
+    "./locales/uk": {
+      "types": "./dist/locales/uk.d.ts",
+      "default": "./dist/locales/uk.js"
+    },
+    "./locales/zh-CN": {
+      "types": "./dist/locales/zh-CN.d.ts",
+      "default": "./dist/locales/zh-CN.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

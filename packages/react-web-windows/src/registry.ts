@@ -6,7 +6,7 @@ type AnyComponent = ComponentType<any> | LazyExoticComponent<ComponentType<any>>
 
 export type WebWindowRegistryEntry<TComponent extends AnyComponent = AnyComponent> = {
   component: TComponent;
-  /** Used in the default chrome and for search. */
+  /** Used in the default chrome, dock, favorites and search. Translate it with the manager's `getEntryText`. */
   title: string;
   description?: string;
   keywords?: string[];
@@ -23,6 +23,13 @@ export type WebWindowRegistryEntry<TComponent extends AnyComponent = AnyComponen
 };
 
 export type WebWindowRegistry = Record<string, WebWindowRegistryEntry>;
+
+/** The translatable texts of a registry entry. */
+export type WebWindowEntryText = {
+  title: string;
+  description?: string;
+  keywords: string[];
+};
 
 export type WebWindowKey<R extends WebWindowRegistry> = Extract<keyof R, string>;
 

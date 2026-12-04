@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useWebWindow } from "react-web-windows";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +15,7 @@ type ColorPickerProps = { initialColor?: string };
 export const ColorPicker = ({ initialColor = PALETTE[10] }: ColorPickerProps) => {
   const { close } = useWebWindow<string>();
   const [color, setColor] = useState(initialColor);
+  const { t } = useTranslation("modules");
 
   return (
     <div className="flex h-full flex-col gap-3 p-4">
@@ -34,7 +36,7 @@ export const ColorPicker = ({ initialColor = PALETTE[10] }: ColorPickerProps) =>
         <span className="size-8 rounded-md border" style={{ background: color }} />
         <span className="font-mono text-sm">{color}</span>
         <Button className="ml-auto" onClick={() => close(color)}>
-          Seç
+          {t("colorPicker.select")}
         </Button>
       </div>
     </div>

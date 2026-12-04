@@ -10,6 +10,7 @@ resizable window from anywhere in your app, including code outside React.
 - Anchored windows (9 positions), aspect ratio lock, opacity, enter/exit animations
 - Layout snapshots: save the open windows and restore them later
 - Registry search (language-neutral, accent-insensitive)
+- 17 built-in languages, runtime language switching, works with any i18n library
 - Plain CSS themed with CSS variables, no Tailwind or UI library required
 - Written in TypeScript, works in plain JavaScript projects too
 
@@ -149,6 +150,57 @@ favorites.map(({ key, title, icon: Icon, openCount, open }) => (
 Inside a window, `useWebWindow()` returns `isFavorite` and `toggleFavorite` for the window's own key, and
 `favoritable: true` adds a star button to the default title bar. `open()` passes no props, so favorites suit
 modules without required props. The dock doesn't list favorites; build your own bar with the hook if needed.
+
+## Languages
+
+Every text the package renders (title bar buttons, dock, loading and error fallbacks) comes from one
+dictionary on the manager. English is the default; built-in packs are separate entry points, so only the
+languages you import end up in your bundle.
+
+```js
+import { de } from 'react-web-windows/locales/de';
+import { tr } from 'react-web-windows/locales/tr';
+
+const webWindows = createWebWindows({ registry, messages: tr });
+
+webWindows.setMessages(de); // switch at runtime: open windows, dock and fallbacks update
+```
+
+| Code | Language | Import | | Code | Language | Import |
+|---|---|---|---|---|---|---|
+| `en` | English | `en` | | `pl` | Polish | `pl` |
+| `tr` | Turkish | `tr` | | `ru` | Russian | `ru` |
+| `de` | German | `de` | | `uk` | Ukrainian | `uk` |
+| `fr` | French | `fr` | | `ja` | Japanese | `ja` |
+| `es` | Spanish | `es` | | `ko` | Korean | `ko` |
+| `it` | Italian | `it` | | `zh-CN` | Chinese (Simplified) | `zhCN` |
+| `pt-BR` | Portuguese (Brazil) | `ptBR` | | `sv` | Swedish | `sv` |
+| `nl` | Dutch | `nl` | | `hi` | Hindi | `hi` |
+| | | | | `id` | Indonesian | `id` |
+
+Pass your own `WebWindowMessages` object for any other language, or a partial one (`{ window: { close: 'Kapat' } }`)
+to change a few texts; missing texts fall back to English. Corrections to the built-in packs are welcome.
+
+Registry texts (title, description, keywords) are yours to translate with `getEntryText`, using whatever
+i18n library the app already has. Call `refreshEntryTexts()` when the language changes: the dock, favorites,
+search and the titles of open windows update. Windows opened with their own `title` (or renamed with
+`setTitle`) keep it.
+
+```js
+const webWindows = createWebWindows({
+  registry,
+  messages: tr,
+  getEntryText: (key) => ({ title: t(`modules.${key}.title`), description: t(`modules.${key}.description`) })
+});
+
+i18n.on('languageChanged', (language) => {
+  webWindows.setMessages(packs[language]);
+  webWindows.refreshEntryTexts();
+});
+```
+
+Custom chromes receive the texts as the `messages` prop; custom docks read them with `useWebWindowMessages(manager)`.
+`defaultWebWindowDockActions(manager)` labels its actions with the current messages.
 
 ## Theming
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useWebWindow } from "react-web-windows";
 
@@ -9,6 +10,7 @@ type CounterProps = {
 export const Counter = ({ initialValue = 0 }: CounterProps) => {
   const [count, setCount] = useState(initialValue);
   const { id, close } = useWebWindow();
+  const { t } = useTranslation("modules");
 
 
   return (
@@ -25,7 +27,7 @@ export const Counter = ({ initialValue = 0 }: CounterProps) => {
       </div>
       <p className="text-xs text-muted-foreground">id: {id}</p>
       <Button variant="ghost" size="sm" onClick={() => close(count)}>
-        Sonucu döndürerek kapat
+        {t("counter.closeWithResult")}
       </Button>
     </div>
   );

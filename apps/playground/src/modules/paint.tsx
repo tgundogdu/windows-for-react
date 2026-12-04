@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
 const COLORS = ["#111827", "#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
@@ -8,6 +9,7 @@ export const Paint = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const [color, setColor] = useState(COLORS[0]);
+  const { t } = useTranslation("modules");
 
   // Keep the canvas resolution equal to its size; the drawing is cleared when the window is resized.
   useEffect(() => {
@@ -60,7 +62,7 @@ export const Paint = () => {
           />
         ))}
         <Button size="sm" variant="outline" className="ml-auto" onClick={clear}>
-          Temizle
+          {t("paint.clear")}
         </Button>
       </div>
       <canvas

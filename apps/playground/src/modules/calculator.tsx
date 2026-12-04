@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 const KEYS = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"] as const;
@@ -15,6 +16,7 @@ export const Calculator = () => {
   const [stored, setStored] = useState<number | null>(null);
   const [operator, setOperator] = useState<string | null>(null);
   const [isFresh, setIsFresh] = useState(true);
+  const { t } = useTranslation("modules");
 
   const calculate = () => (stored !== null && operator ? OPERATORS[operator](stored, Number(display)) : Number(display));
 
@@ -50,7 +52,7 @@ export const Calculator = () => {
         <span className="truncate">{display}</span>
       </div>
       <button type="button" className="h-8 rounded-md border text-sm hover:bg-accent" onClick={clear}>
-        Temizle
+        {t("calculator.clear")}
       </button>
       <div className="grid flex-1 grid-cols-4 gap-1.5">
         {KEYS.map((key) => (

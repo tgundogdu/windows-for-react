@@ -11,11 +11,15 @@ export type {
   WebWindowManagerConfig
 } from './manager/types';
 
+// Messages (built-in packs: `react-web-windows/locales/<code>`)
+export type { WebWindowMessages, WebWindowMessagesInput } from './messages';
+
 // Registry
 export { defineWebWindowRegistry } from './registry';
 export type {
   OpenWebWindowArgs,
   WebWindowComponentProps,
+  WebWindowEntryText,
   WebWindowKey,
   WebWindowRegistry,
   WebWindowRegistryEntry
@@ -38,13 +42,12 @@ export type {
 export { WebWindowHost } from './components/window-host';
 export type { WebWindowHostProps } from './components/window-host';
 export type { RenderWebWindowError, WebWindowClassNames } from './components/host-context';
-export { WEB_WINDOW_DEFAULT_DOCK_LABELS, defaultWebWindowDockActions } from './components/dock-actions';
+export { defaultWebWindowDockActions } from './components/dock-actions';
 export { WebWindowDock } from './components/window-dock';
 export type {
   WebWindowDockAction,
   WebWindowDockAlign,
   WebWindowDockDisplay,
-  WebWindowDockLabels,
   WebWindowDockPosition,
   WebWindowDockProps
 } from './components/window-dock';
@@ -55,6 +58,7 @@ export { useWebWindow } from './hooks/use-window';
 export type { WebWindowControls } from './hooks/use-window';
 export { useWebWindowCloseGuard } from './hooks/use-before-close';
 export { useWebWindowSearch } from './hooks/use-window-search';
+export { useWebWindowMessages } from './hooks/use-window-messages';
 export { useWebWindowFavorites } from './hooks/use-window-favorites';
 export type { WebWindowFavorite } from './hooks/use-window-favorites';
 export { buildWebWindowDockGroups, useWebWindowDockGroups } from './hooks/use-dock-groups';
@@ -73,7 +77,6 @@ export type {
   WebWindowConfig,
   WebWindowIcon,
   WebWindowInstance,
-  WebWindowLabels,
   WebWindowLayer,
   WebWindowLayout,
   WebWindowLayoutSnapshot,

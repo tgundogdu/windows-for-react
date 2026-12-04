@@ -1,8 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { AnyWebWindowManager } from '../manager/types';
-import type { WebWindowLabels } from '../types';
-
-export type { WebWindowLabels };
+import type { WebWindowMessages } from '../messages';
 
 export type WebWindowClassNames = Partial<
   Record<'layer' | 'backdrop' | 'frame' | 'header' | 'title' | 'controls' | 'content', string>
@@ -13,7 +11,8 @@ export type RenderWebWindowError = (error: Error, reset: () => void) => ReactNod
 export type WindowHostContextValue = {
   manager: AnyWebWindowManager;
   classNames: WebWindowClassNames;
-  labels: WebWindowLabels;
+  /** The manager's current messages. */
+  messages: WebWindowMessages;
   loadingFallback: ReactNode;
   renderError: RenderWebWindowError;
 };

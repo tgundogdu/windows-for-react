@@ -6,7 +6,8 @@ import { useWindowHost } from './host-context';
 import { WEB_WINDOW_NO_DRAG_CLASS } from './window-drag-handle';
 
 /** Built-in title bar (`chrome: 'default'`): icon, title and window controls. */
-export const DefaultChrome = ({ window, controls, dragHandleProps, labels, children }: WebWindowChromeProps) => {
+export const DefaultChrome = ({ window, controls, dragHandleProps, messages, children }: WebWindowChromeProps) => {
+  const labels = messages.window;
   const { classNames } = useWindowHost();
   const isMaximized = window.view === 'maximized';
 

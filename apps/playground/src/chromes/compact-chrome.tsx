@@ -3,7 +3,7 @@ import { WEB_WINDOW_NO_DRAG_CLASS, type WebWindowChromeProps } from "react-web-w
 import { cn } from "@/lib/utils";
 
 /** Demo chrome: thin title bar with only a close button, plus a status footer. */
-export const CompactChrome = ({ window, controls, dragHandleProps, labels, children }: WebWindowChromeProps) => (
+export const CompactChrome = ({ window, controls, dragHandleProps, messages: { window: labels }, children }: WebWindowChromeProps) => (
   <>
     <header
       {...dragHandleProps}

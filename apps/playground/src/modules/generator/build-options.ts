@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type {
   WebWindowAnchor,
   WebWindowAnimationPreset,
@@ -7,6 +8,7 @@ import type {
 import { CompactChrome } from "@/chromes/compact-chrome";
 import { MacChrome } from "@/chromes/mac-chrome";
 import { showToast } from "@/app/toast";
+import { i18n } from "@/i18n";
 import type { TriState } from "./fields";
 
 export const ANCHORS: WebWindowAnchor[] = [
@@ -117,16 +119,19 @@ type BuiltCall = {
 
 const toCodeValue = (value: unknown) => JSON.stringify(value);
 
-/** Turns the form into `openByKey` arguments and the equivalent source code. */
-export const buildCall = (form: OpenWindowForm): BuiltCall => {
+/**
+ * Turns the form into `openByKey` arguments and the equivalent source code.
+ * `t` translates the error and the texts in the generated code; rebuild when the language changes.
+ */
+export const buildCall = (form: OpenWindowForm, t: TFunction<"generator">): BuiltCall => {
   let props: Record<string, unknown> = {};
   let error: string | null = null;
   try {
     const parsed: unknown = form.propsJson.trim() ? JSON.parse(form.propsJson) : {};
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) props = parsed as Record<string, unknown>;
-    else error = "Props bir JSON nesnesi olmalı.";
+    else error = t("openWindow.propsNotObject");
   } catch {
-    error = "Props geçerli bir JSON değil.";
+    error = t("invalidPropsJson");
   }
 
   const options: Record<string, unknown> = {};
@@ -171,13 +176,24 @@ export const buildCall = (form: OpenWindowForm): BuiltCall => {
     if (form.flags[name] !== "default") set(name, form.flags[name] === "on");
   }
 
+  // The callbacks run later, so they read `i18n.t` at call time to follow the current language.
   if (form.confirmBeforeClose) {
-    set("beforeClose", () => window.confirm("Pencere kapatılsın mı?"), '() => window.confirm("Pencere kapatılsın mı?")');
+    set(
+      "beforeClose",
+      () => window.confirm(i18n.t("openWindow.closeConfirm", { ns: "generator" })),
+      `() => window.confirm(${toCodeValue(t("openWindow.closeConfirm"))})`,
+    );
   }
   if (form.notifyOnClose) {
     set(
       "onClose",
-      (result: unknown) => showToast({ message: `Pencere kapandı. Sonuç: ${result === undefined ? "yok" : JSON.stringify(result)}` }),
+      (result: unknown) =>
+        showToast({
+          message: i18n.t("openWindow.closedResult", {
+            ns: "generator",
+            result: result === undefined ? i18n.t("openWindow.noResult", { ns: "generator" }) : JSON.stringify(result),
+          }),
+        }),
       "(result) => console.log(result)",
     );
   }

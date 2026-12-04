@@ -8,11 +8,8 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import {
-  defaultWebWindowDockActions,
   WebWindowDock,
   WebWindowHost,
-  type WebWindowDockLabels,
-  type WebWindowLabels,
 } from "react-web-windows";
 import { cn } from "@/lib/utils";
 import { webWindows } from "@/web-windows";
@@ -23,26 +20,6 @@ const NAV_ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/orders", label: "Siparişler", icon: PackageIcon },
   { to: "/settings", label: "Ayarlar", icon: SettingsIcon },
 ];
-
-const WINDOW_LABELS: WebWindowLabels = {
-  minimize: "Küçült",
-  maximize: "Büyüt",
-  restore: "Önceki boyut",
-  close: "Kapat",
-  addFavorite: "Favorilere ekle",
-  removeFavorite: "Favorilerden çıkar",
-};
-
-const DOCK_LABELS: WebWindowDockLabels = {
-  windowActions: "Pencere işlemleri",
-  cascade: "Basamakla",
-  tile: "Döşe",
-  closeAll: "Tümünü kapat",
-  closeWindow: "Kapat",
-  closeGroup: "Gruptakileri kapat",
-};
-
-const DOCK_ACTIONS = defaultWebWindowDockActions(webWindows, DOCK_LABELS);
 
 /**
  * Route layout that never unmounts while navigating:
@@ -97,8 +74,6 @@ export const RootLayout = () => {
         <footer className="flex h-11 shrink-0 items-center border-t bg-muted/30 px-2">
           <WebWindowDock
             manager={webWindows}
-            actions={DOCK_ACTIONS}
-            labels={DOCK_LABELS}
             className="size-full"
           />
         </footer>
@@ -108,7 +83,7 @@ export const RootLayout = () => {
         The portal keeps React context, so windows can still use router hooks.
         The layer lets clicks through everywhere except on windows (and modal backdrops).
       */}
-      <WebWindowHost manager={webWindows} labels={WINDOW_LABELS} />
+      <WebWindowHost manager={webWindows} />
     </div>
   );
 };

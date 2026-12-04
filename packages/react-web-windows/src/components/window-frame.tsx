@@ -22,7 +22,7 @@ const getFrameRect = (rect: WebWindowRect, maximizedBounds: WebWindowSize | null
 type WindowFrameProps = { id: string };
 
 export const WindowFrame = memo(({ id }: WindowFrameProps) => {
-  const { manager, classNames, labels, loadingFallback, renderError } = useWindowHost();
+  const { manager, classNames, messages, loadingFallback, renderError } = useWindowHost();
   const instance = useStore(manager.store, (state) => state.windows[id]);
   const zIndex = useStore(manager.store, (state) => getZIndex(state, id));
   const isActive = useStore(manager.store, (state) => state.activeId === id);
@@ -114,7 +114,7 @@ export const WindowFrame = memo(({ id }: WindowFrameProps) => {
               className: canDrag ? DRAG_HANDLE_CLASS : undefined,
               onDoubleClick: canMaximize ? () => manager.toggleMaximize(id) : undefined
             },
-            labels,
+            messages,
             children: content
           },
     [
@@ -133,7 +133,7 @@ export const WindowFrame = memo(({ id }: WindowFrameProps) => {
       isFavorite,
       canFavorite,
       canDrag,
-      labels,
+      messages,
       content
     ]
   );

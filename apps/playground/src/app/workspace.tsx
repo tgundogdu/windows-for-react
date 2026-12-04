@@ -1,5 +1,6 @@
 import { SaveIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   defaultWebWindowDockActions,
   WebWindowDock,
@@ -7,58 +8,52 @@ import {
   type RenderWebWindowError,
   type WebWindowDockAction,
   type WebWindowDockGroupBy,
-  type WebWindowDockLabels,
-  type WebWindowLabels,
 } from "react-web-windows";
 import { Button } from "@/components/ui/button";
+import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { getCategoryLabel } from "./categories";
 import { useDockSettings, type DockGroupingOption } from "./dock-settings";
 import { saveLayout } from "./layout-storage";
 import { openGenerator } from "./menu";
 import { webWindows } from "./web-windows";
 
-const WINDOW_LABELS: WebWindowLabels = {
-  minimize: "Küçült",
-  maximize: "Büyüt",
-  restore: "Önceki boyut",
-  close: "Kapat",
-  addFavorite: "Favorilere ekle",
-  removeFavorite: "Favorilerden çıkar",
-};
-
-const DOCK_LABELS: WebWindowDockLabels = {
-  windowActions: "Pencere işlemleri",
-  cascade: "Basamakla",
-  tile: "Döşe",
-  closeAll: "Tümünü kapat",
-  closeWindow: "Kapat",
-  closeGroup: "Gruptakileri kapat",
-};
-
 const GROUP_BY: Record<DockGroupingOption, WebWindowDockGroupBy> = {
   none: "none",
   key: "key",
-  category: (window) => webWindows.getEntry(window.key)?.category ?? "Diğer",
+  // The group id is the translated label: dock groups are rebuilt when the language changes.
+  category: (window) => getCategoryLabel(i18n.t, webWindows.getEntry(window.key)?.category),
 };
 
-const LOADING_FALLBACK = (
-  <div className="flex size-full items-center justify-center text-sm text-muted-foreground">
-    Yükleniyor…
-  </div>
-);
+const LoadingFallback = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex size-full items-center justify-center text-sm text-muted-foreground">
+      {t("workspace.loading")}
+    </div>
+  );
+};
 
-const renderWindowError: RenderWebWindowError = (error, reset) => (
-  <div className="flex size-full flex-col items-center justify-center gap-2 p-4 text-center text-sm">
-    <p className="font-medium text-destructive">Bir hata oluştu.</p>
-    <p className="text-muted-foreground">{error.message}</p>
-    <Button variant="outline" size="sm" onClick={reset}>
-      Tekrar dene
-    </Button>
-  </div>
-);
+const LOADING_FALLBACK = <LoadingFallback />;
+
+const WindowError = ({ error, reset }: { error: Error; reset: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex size-full flex-col items-center justify-center gap-2 p-4 text-center text-sm">
+      <p className="font-medium text-destructive">{t("workspace.errorTitle")}</p>
+      <p className="text-muted-foreground">{error.message}</p>
+      <Button variant="outline" size="sm" onClick={reset}>
+        {t("workspace.retry")}
+      </Button>
+    </div>
+  );
+};
+
+const renderWindowError: RenderWebWindowError = (error, reset) => <WindowError error={error} reset={reset} />;
 
 /** Window area plus the dock; the dock's side, alignment and mode come from the generator. */
 export const Workspace = () => {
+  const { t } = useTranslation();
   const { visible, position, align, grouping, display, showActions } =
     useDockSettings();
   const isVertical = position === "left" || position === "right";
@@ -67,21 +62,22 @@ export const Workspace = () => {
 
   const dockActions = useMemo<WebWindowDockAction[]>(
     () => [
-      ...defaultWebWindowDockActions(webWindows, DOCK_LABELS),
+      ...defaultWebWindowDockActions(webWindows),
       {
         id: "generator",
-        label: "Generator'ı aç",
+        label: t("workspace.openGenerator"),
         icon: <SlidersHorizontalIcon />,
         onSelect: openGenerator,
       },
       {
         id: "save-layout",
-        label: "Düzeni kaydet",
+        label: t("workspace.saveLayout"),
         icon: <SaveIcon />,
         onSelect: saveLayout,
       },
     ],
-    [],
+    // `t` changes with the language; the built-in actions read the manager's messages at that moment.
+    [t],
   );
 
   const dock = visible && (
@@ -105,7 +101,6 @@ export const Workspace = () => {
         groupBy={GROUP_BY[grouping]}
         display={resolvedDisplay}
         actions={showActions ? dockActions : false}
-        labels={DOCK_LABELS}
         className="size-full"
       />
     </div>
@@ -124,7 +119,6 @@ export const Workspace = () => {
         <WebWindowHost
           manager={webWindows}
           contained
-          labels={WINDOW_LABELS}
           loadingFallback={LOADING_FALLBACK}
           renderError={renderWindowError}
         />

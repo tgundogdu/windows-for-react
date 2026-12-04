@@ -1,5 +1,13 @@
 import type { StoreApi } from 'zustand/vanilla';
-import type { OpenWebWindowArgs, WebWindowComponentProps, WebWindowKey, WebWindowRegistry, WebWindowRegistryEntry } from '../registry';
+import type { WebWindowMessages, WebWindowMessagesInput } from '../messages';
+import type {
+  OpenWebWindowArgs,
+  WebWindowComponentProps,
+  WebWindowEntryText,
+  WebWindowKey,
+  WebWindowRegistry,
+  WebWindowRegistryEntry
+} from '../registry';
 import type { WebWindowSearchEntry } from '../search';
 import type {
   WebWindowArrangeMode,
@@ -24,6 +32,17 @@ export type WebWindowManagerConfig<R extends WebWindowRegistry> = {
   onLimitExceeded?: (info: { key: WebWindowKey<R>; maxInstances: number; focusedId: string }) => void;
   /** Favorite registry keys. Storing them (localStorage, server…) is up to the app. */
   favorites?: WebWindowFavoritesConfig<R>;
+  /**
+   * Texts the package renders: a built-in pack (`react-web-windows/locales/tr`) or your own.
+   * Missing texts fall back to English. Change them later with `setMessages`.
+   */
+  messages?: WebWindowMessagesInput;
+  /**
+   * Translates registry texts (title, description, keywords), e.g. with your i18n library's `t`.
+   * Returned fields override the entry's own; omitted ones keep them. Call `refreshEntryTexts()`
+   * after the language changes.
+   */
+  getEntryText?: (key: WebWindowKey<R>, entry: R[WebWindowKey<R>]) => Partial<WebWindowEntryText>;
 };
 
 export type WebWindowFavoritesConfig<R extends WebWindowRegistry> = {
@@ -77,6 +96,17 @@ export type WebWindowManager<R extends WebWindowRegistry = WebWindowRegistry> = 
   getHandle: (id: string) => WebWindowHandle | null;
   isOpen: (id: string) => boolean;
   getSearchableEntries: () => WebWindowSearchEntry<WebWindowKey<R>>[];
+  /** Current title, description and keywords of a registry key (after `getEntryText`). */
+  getEntryText: (key: string) => WebWindowEntryText | undefined;
+  /**
+   * Calls `getEntryText` again for every key (after a language change). Open windows show the new
+   * title unless they got their own (`title` option, `setTitle`); dock, favorites and search update too.
+   */
+  refreshEntryTexts: () => void;
+
+  getMessages: () => WebWindowMessages;
+  /** Replaces the texts the package renders; missing ones fall back to English (not to the previous messages). */
+  setMessages: (messages: WebWindowMessagesInput) => void;
 
   /** Favorite registry keys, in the order they were added. */
   getFavorites(): WebWindowKey<R>[];
@@ -118,6 +148,8 @@ export type WindowRuntime = {
   guards: Set<WebWindowCloseGuard>;
   beforeClose?: WebWindowCloseGuard;
   onClose?: (result: unknown) => void;
+  /** The title came from options or `setTitle`, not from the registry: `refreshEntryTexts` keeps it. */
+  hasCustomTitle: boolean;
   /** Serializable subset of the options passed to `openWindow`, kept for snapshots. */
   snapshotOptions: WebWindowSnapshotOptions;
 };

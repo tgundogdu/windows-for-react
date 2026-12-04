@@ -1,0 +1,177 @@
+/** modules texts. English is the source language: the other languages are typed against this object. */
+export const modules = {
+  about: {
+    tagline: "Desktop-style window manager for React",
+    close: "Close",
+  },
+  anchoredNotice: {
+    message: "This window is pinned to <code>{{anchor}}</code>. Try resizing the browser.",
+    close: "Close",
+  },
+  calculator: {
+    clear: "Clear",
+  },
+  colorPicker: {
+    select: "Select",
+  },
+  confirmDialog: {
+    confirm: "Confirm",
+    cancel: "Cancel",
+  },
+  counter: {
+    closeWithResult: "Close and return the result",
+  },
+  crashTest: {
+    errorMessage: "This module threw an error on purpose.",
+    description: "The error stays in this window; other windows are not affected.",
+    throwError: "Throw an error",
+  },
+  customerList: {
+    id: "No.",
+    name: "Full name",
+    city: "City",
+    balance: "Balance",
+    openInNewWindow: "Open in new window",
+  },
+  customerPreview: {
+    previewTitle: "Preview · {{name}}",
+    notFound: "Customer #{{id}} not found.",
+    customerId: "Customer No.",
+    name: "Full name",
+    city: "City",
+    email: "Email",
+    balance: "Balance",
+  },
+  fileExplorer: {
+    hint: "Double-click a file to open it.",
+    files: {
+      documents: "Documents",
+      meetingNotes: "meeting-notes.txt",
+      meetingNotesContent: "Monday 10:00 — sprint planning.",
+      ideas: "ideas.txt",
+      ideasContent: "A dock that groups windows.",
+      archive: "Archive",
+      archiveContent: "Old records.",
+      pictures: "Pictures",
+      landscape: "landscape.jpg",
+      readme: "read-me.txt",
+      readmeContent: "Double-clicking a file opens the matching module.",
+    },
+  },
+  notes: {
+    title: "Notepad",
+    placeholder: "Type something, then try closing without saving…",
+    saved: "Saved",
+    unsaved: "Not saved",
+    save: "Save",
+    confirmClose: "There are unsaved changes. Close anyway?",
+  },
+  paint: {
+    clear: "Clear",
+  },
+  responsiveDemo: {
+    title: "Responsive inside the window",
+    description: "Resize the window: the layout follows the window, not the browser.",
+    baseBreakpoint: "base",
+    stats: {
+      revenue: "Revenue",
+      orders: "Orders",
+      customers: "Customers",
+      conversion: "Conversion",
+    },
+    weeklySales: "Weekly sales",
+    recentActivity: "Recent activity",
+    activities: {
+      createdOrder: "created a new order",
+      paidInvoice: "paid the invoice",
+      addedCustomer: "added a customer record",
+      openedReturn: "opened a return request",
+    },
+    quickSignup: "Quick sign-up",
+    fields: {
+      firstName: "First name",
+      lastName: "Last name",
+      email: "Email",
+      phone: "Phone",
+    },
+    howTitle: "How?",
+    equivalents: "Viewport → container equivalents:",
+  },
+  salesChart: {
+    title: "Monthly sales (thousand ₺)",
+    total: "Total {{total}}",
+  },
+  settings: {
+    darkTheme: "Dark theme",
+    darkThemeHint: "The app and all windows change together.",
+    radius: "Corner radius",
+  },
+  signupForm: {
+    invalid: "Enter a name and a valid email.",
+    name: "Full name",
+    email: "Email",
+    plan: "Plan",
+    plans: {
+      basic: "Basic",
+      pro: "Pro",
+      team: "Team",
+    },
+    cancel: "Cancel",
+    submit: "Sign up",
+  },
+  slowModule: {
+    message: "This module was loaded lazily with a 1.5 s delay.",
+  },
+  stickyNote: {
+    defaultText: "Sticky note — always on top.",
+    close: "Close",
+  },
+  terminal: {
+    welcome: "react-web-windows terminal — type 'help'.",
+    help: {
+      help: "lists the commands",
+      ls: "module keys in the registry",
+      ps: "open windows",
+      open: "opens a module",
+      close: "closes a window",
+      focus: "focuses / minimizes / maximizes a window",
+      arrange: "arranges the windows",
+      clear: "clears the screen",
+    },
+    noOpenWindows: "no open windows",
+    unknownModule: "unknown module: {{key}}",
+    opened: "opened: {{id}}",
+    windowNotOpen: "no open window: {{id}}",
+    ok: "ok",
+    commandNotFound: "command not found: {{name}}",
+  },
+  toast: {
+    close: "Close",
+  },
+  todoList: {
+    title_one: "Task List ({{count}})",
+    title_other: "Task List ({{count}})",
+    samples: {
+      dragWindow: "Drag the window",
+      openWithGenerator: "Open a module with the Generator",
+    },
+    newTask: "New task…",
+    add: "Add",
+    delete: "Delete",
+  },
+  welcome: {
+    defaultMessage: "This window is a sample module.",
+    active: "active",
+    yes: "yes",
+    no: "no",
+  },
+  worldClock: {
+    cities: {
+      istanbul: "Istanbul",
+      london: "London",
+      newYork: "New York",
+      tokyo: "Tokyo",
+      sydney: "Sydney",
+    },
+  },
+};

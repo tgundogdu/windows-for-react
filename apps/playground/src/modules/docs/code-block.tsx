@@ -1,10 +1,15 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { getLanguage } from "@/i18n";
+
+const COPY_LABEL = { en: "Copy", es: "Copiar", tr: "Kopyala" } as const;
 
 type CodeBlockProps = { children: string; language?: "tsx" | "bash" | "css" };
 
 export const CodeBlock = ({ children, language = "tsx" }: CodeBlockProps) => {
+  useTranslation(); // re-render on language change
   const [isCopied, setCopied] = useState(false);
 
   const copy = () => {
@@ -22,7 +27,7 @@ export const CodeBlock = ({ children, language = "tsx" }: CodeBlockProps) => {
           size="icon"
           className="size-6 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
           onClick={copy}
-          aria-label="Kopyala"
+          aria-label={COPY_LABEL[getLanguage()]}
         >
           {isCopied ? <CheckIcon /> : <CopyIcon />}
         </Button>

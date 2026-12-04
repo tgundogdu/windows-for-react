@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { getIntlLocale } from "@/i18n";
 
 const ZONES = [
-  { city: "İstanbul", timeZone: "Europe/Istanbul" },
-  { city: "Londra", timeZone: "Europe/London" },
-  { city: "New York", timeZone: "America/New_York" },
-  { city: "Tokyo", timeZone: "Asia/Tokyo" },
-  { city: "Sidney", timeZone: "Australia/Sydney" },
-];
+  { city: "istanbul", timeZone: "Europe/Istanbul" },
+  { city: "london", timeZone: "Europe/London" },
+  { city: "newYork", timeZone: "America/New_York" },
+  { city: "tokyo", timeZone: "Asia/Tokyo" },
+  { city: "sydney", timeZone: "Australia/Sydney" },
+] as const;
 
 /** Re-renders every second on its own; the window frame is not affected. */
 export const WorldClock = () => {
+  const { t, i18n } = useTranslation("modules");
+  const locale = getIntlLocale(i18n.language);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -22,13 +26,13 @@ export const WorldClock = () => {
       {ZONES.map(({ city, timeZone }) => (
         <li key={timeZone} className="flex items-center justify-between px-4 py-3">
           <div>
-            <div className="text-sm font-medium">{city}</div>
+            <div className="text-sm font-medium">{t(`worldClock.cities.${city}`)}</div>
             <div className="text-xs text-muted-foreground">
-              {now.toLocaleDateString("tr-TR", { timeZone, weekday: "long", day: "numeric", month: "long" })}
+              {now.toLocaleDateString(locale, { timeZone, weekday: "long", day: "numeric", month: "long" })}
             </div>
           </div>
           <span className="font-mono text-xl tabular-nums">
-            {now.toLocaleTimeString("tr-TR", { timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            {now.toLocaleTimeString(locale, { timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit" })}
           </span>
         </li>
       ))}

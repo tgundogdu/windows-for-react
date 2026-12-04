@@ -1,4 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { WebWindowMessages } from './messages';
+import type { WebWindowEntryText } from './registry';
 
 export type WebWindowView = 'normal' | 'maximized' | 'minimized';
 
@@ -37,15 +39,6 @@ export type WebWindowAnimation =
 /** A single value for every state, or per-state values. */
 export type WebWindowOpacity = number | { active?: number; inactive?: number; dragging?: number };
 
-export type WebWindowLabels = {
-  minimize: string;
-  maximize: string;
-  restore: string;
-  close: string;
-  addFavorite: string;
-  removeFavorite: string;
-};
-
 /** Props every chrome component receives. The chrome decides where `children` (the content) goes. */
 export type WebWindowChromeProps = {
   window: {
@@ -74,7 +67,8 @@ export type WebWindowChromeProps = {
   };
   /** Spread onto the drag area. Dragging is disabled automatically while maximized or not draggable. */
   dragHandleProps: { className?: string; onDoubleClick?: () => void };
-  labels: WebWindowLabels;
+  /** The manager's current texts (`createWebWindows({ messages })`, `setMessages`). */
+  messages: WebWindowMessages;
   /** Window content (wrapped in an error boundary and Suspense). */
   children: ReactNode;
 };
@@ -218,6 +212,10 @@ export type WebWindowManagerState = {
   bounds: WebWindowSize;
   /** Favorite registry keys, in the order they were added. */
   favorites: string[];
+  /** Texts the package renders (`setMessages`). */
+  messages: WebWindowMessages;
+  /** Title, description and keywords of every registry key (`getEntryText`, `refreshEntryTexts`). */
+  entryTexts: Record<string, WebWindowEntryText>;
 };
 
 export type WebWindowPlacementContext = {

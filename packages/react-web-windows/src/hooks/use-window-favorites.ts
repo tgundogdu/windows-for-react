@@ -25,9 +25,13 @@ export type WebWindowFavorite<K extends string = string> = {
 const countOpenWindows = (state: WebWindowManagerState, key: string) =>
   state.order.filter((id) => state.windows[id].key === key && state.windows[id].status === 'open').length;
 
-/** Favorite registry keys with their registry details, in favorite order. Re-renders only when the list or open counts change. */
+/**
+ * Favorite registry keys with their registry details (translated by `getEntryText`), in favorite order.
+ * Re-renders only when the list, open counts or entry texts change.
+ */
 export const useWebWindowFavorites = <R extends WebWindowRegistry>(manager: WebWindowManager<R>): WebWindowFavorite<WebWindowKey<R>>[] => {
   const keys = useStore(manager.store, (state) => state.favorites) as WebWindowKey<R>[];
+  const entryTexts = useStore(manager.store, (state) => state.entryTexts);
   const openCounts = useStore(
     manager.store,
     useShallow((state) => state.favorites.map((key) => countOpenWindows(state, key)))
@@ -36,7 +40,8 @@ export const useWebWindowFavorites = <R extends WebWindowRegistry>(manager: WebW
   return useMemo(
     () =>
       keys.map((key, index) => {
-        const { title, description, category, icon } = manager.registry[key];
+        const { category, icon } = manager.registry[key];
+        const { title, description } = entryTexts[key];
         return {
           key,
           title,
@@ -48,6 +53,6 @@ export const useWebWindowFavorites = <R extends WebWindowRegistry>(manager: WebW
           remove: () => manager.setFavorite(key, false)
         };
       }),
-    [manager, keys, openCounts]
+    [manager, keys, openCounts, entryTexts]
   );
 };

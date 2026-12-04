@@ -1,15 +1,19 @@
 import { ExternalLinkIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { CUSTOMERS, formatCurrency } from '@/app/data';
 import { webWindows } from '@/app/web-windows';
 
 /** Loaded lazily (see registry). */
 const CustomerList = () => {
+  const { t } = useTranslation('modules');
+
   const openPreview = (customerId: string, name: string) =>
     webWindows.openWindow(
       'customer-preview',
-      { customerId },
-      { id: 'customer-preview', ifExists: 'update', title: `Önizleme · ${name}` }
+      // `isPreview`: the window re-applies its translated title when the language changes.
+      { customerId, isPreview: true },
+      { id: 'customer-preview', ifExists: 'update', title: t('customerPreview.previewTitle', { name }) }
     );
 
   const openInNewWindow = (customerId: string, name: string) =>
@@ -19,10 +23,10 @@ const CustomerList = () => {
     <table className="w-full text-sm">
       <thead className="sticky top-0 bg-card text-left text-xs text-muted-foreground">
         <tr className="border-b">
-          <th className="px-3 py-2 font-medium">No</th>
-          <th className="px-3 py-2 font-medium">Ad Soyad</th>
-          <th className="px-3 py-2 font-medium">Şehir</th>
-          <th className="px-3 py-2 text-right font-medium">Bakiye</th>
+          <th className="px-3 py-2 font-medium">{t('customerList.id')}</th>
+          <th className="px-3 py-2 font-medium">{t('customerList.name')}</th>
+          <th className="px-3 py-2 font-medium">{t('customerList.city')}</th>
+          <th className="px-3 py-2 text-right font-medium">{t('customerList.balance')}</th>
           <th className="w-10" />
         </tr>
       </thead>
@@ -42,7 +46,7 @@ const CustomerList = () => {
                 variant="ghost"
                 size="icon"
                 className="size-7"
-                title="Yeni pencerede aç"
+                title={t('customerList.openInNewWindow')}
                 onClick={(event) => {
                   event.stopPropagation();
                   openInNewWindow(id, name);

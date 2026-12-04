@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEB_WINDOW_DEFAULT_LAYOUT } from '../../src/defaults';
 import { resolveConfig } from '../../src/manager/resolve-config';
+import { resolveMessages } from '../../src/messages';
 import type { WebWindowInstance, WebWindowManagerState, WebWindowOptions } from '../../src/types';
 import { bringToTop, findActiveId, findTopModalId, getZIndex, isInteractive, sortByLayer } from '../../src/z-order';
 
@@ -27,7 +28,9 @@ const createState = (instances: WebWindowInstance[]): WebWindowManagerState => (
   order: instances.map(({ id }) => id),
   activeId: null,
   bounds: { width: 800, height: 600 },
-  favorites: []
+  favorites: [],
+  messages: resolveMessages(),
+  entryTexts: {}
 });
 
 const normal1 = createInstance('n1');

@@ -704,7 +704,8 @@ describe('layout snapshots', () => {
       rect: getRect(manager, 'g'),
       view: 'normal',
       restoreView: 'normal',
-      options: { title: 'Greeting' }
+      // Registry titles are left out so a restored window shows the title of the current language.
+      options: {}
     });
     expect(snapshot.windows[1]).toMatchObject({
       key: 'plain',
@@ -751,7 +752,7 @@ describe('layout snapshots', () => {
       animation: 'none',
       closable: false
     });
-    expect(second.options).toEqual({ title: 'Plain', chrome: 'none' });
+    expect(second.options).toEqual({ chrome: 'none' });
   });
 
   it('drops non-serializable props with a warning', () => {

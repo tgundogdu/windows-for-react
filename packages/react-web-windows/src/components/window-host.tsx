@@ -11,33 +11,31 @@ import {
   type RenderWebWindowError,
   type WebWindowClassNames,
   type WindowHostContextValue,
-  type WebWindowLabels
+  useWindowHost
 } from './host-context';
 import { WindowBackdrop } from './window-backdrop';
 import { WindowFrame } from './window-frame';
 
 const EMPTY_CLASS_NAMES: WebWindowClassNames = {};
 
-const DEFAULT_LABELS: WebWindowLabels = {
-  minimize: 'Minimize',
-  maximize: 'Maximize',
-  restore: 'Restore',
-  close: 'Close',
-  addFavorite: 'Add to favorites',
-  removeFavorite: 'Remove from favorites'
+const DefaultLoadingFallback = () => <div className="rww-fallback">{useWindowHost().messages.fallback.loading}</div>;
+
+const DEFAULT_LOADING_FALLBACK = <DefaultLoadingFallback />;
+
+const DefaultErrorFallback = ({ error, reset }: { error: Error; reset: () => void }) => {
+  const { fallback } = useWindowHost().messages;
+  return (
+    <div className="rww-fallback">
+      <p className="rww-fallback-title">{fallback.errorTitle}</p>
+      <p className="rww-fallback-message">{error.message}</p>
+      <button type="button" className="rww-fallback-button" onClick={reset}>
+        {fallback.retry}
+      </button>
+    </div>
+  );
 };
 
-const DEFAULT_LOADING_FALLBACK = <div className="rww-fallback">Loading…</div>;
-
-const defaultRenderError: RenderWebWindowError = (error, reset) => (
-  <div className="rww-fallback">
-    <p className="rww-fallback-title">Something went wrong.</p>
-    <p className="rww-fallback-message">{error.message}</p>
-    <button type="button" className="rww-fallback-button" onClick={reset}>
-      Retry
-    </button>
-  </div>
-);
+const defaultRenderError: RenderWebWindowError = (error, reset) => <DefaultErrorFallback error={error} reset={reset} />;
 
 export type WebWindowHostProps = {
   manager: AnyWebWindowManager;
@@ -49,7 +47,6 @@ export type WebWindowHostProps = {
   /** Portal target when not contained. Default: `document.body`. */
   portalContainer?: HTMLElement;
   classNames?: WebWindowClassNames;
-  labels?: Partial<WebWindowLabels>;
   loadingFallback?: ReactNode;
   renderError?: RenderWebWindowError;
 };
@@ -59,17 +56,17 @@ export const WebWindowHost = ({
   contained = false,
   portalContainer,
   classNames = EMPTY_CLASS_NAMES,
-  labels,
   loadingFallback = DEFAULT_LOADING_FALLBACK,
   renderError = defaultRenderError
 }: WebWindowHostProps) => {
   const layerRef = useRef<HTMLDivElement>(null);
   // Insertion order keeps DOM nodes stable; stacking is handled by z-index only.
   const windowIds = useStore(manager.store, useShallow((state) => Object.keys(state.windows)));
+  const messages = useStore(manager.store, (state) => state.messages);
 
   const contextValue = useMemo<WindowHostContextValue>(
-    () => ({ manager, classNames, labels: { ...DEFAULT_LABELS, ...labels }, loadingFallback, renderError }),
-    [manager, classNames, labels, loadingFallback, renderError]
+    () => ({ manager, classNames, messages, loadingFallback, renderError }),
+    [manager, classNames, messages, loadingFallback, renderError]
   );
 
   // Keep window bounds in sync with the layer size.
