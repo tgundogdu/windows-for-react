@@ -2,6 +2,9 @@
 
 Monorepo of the [`react-web-windows`](packages/react-web-windows) package and its demo apps.
 
+**Live demo:** https://tgundogdu.github.io/windows-for-react/ (the playground, deployed from `main` by the
+Pages workflow).
+
 ```
 packages/react-web-windows   published npm package (tsdown → ESM + .d.ts)
 apps/playground              main demo: app shell, nested module menu, Generator for every option

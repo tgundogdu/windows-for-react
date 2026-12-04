@@ -449,6 +449,9 @@ Vitest + jsdom; gerçek tarayıcı veya harici program gerekmez. `vitest.config.
   (`react-web-windows/styles.css`).
 - `check:package`: publint (strict) + attw (esm-only profili).
 - CI: install, lint, typecheck, test, build, `check:package`.
+- Canlı demo: `pages.yml`, `main`'e her push'ta playground'u GitHub Pages'e yayınlar
+  (https://tgundogdu.github.io/windows-for-react/). Alt yol için build'de `PLAYGROUND_BASE=/windows-for-react/`;
+  yerel geliştirme ve normal build `/` kullanır.
 - Sürüm: Changesets; `main`'de "Version Packages" PR'ı, birleşince npm trusted publishing ile provenance'lı yayın.
 - Yayın öncesi: `package.json`'a `repository`, `homepage` ve gerekiyorsa `author` eklenir; npm'de trusted
   publishing yapılandırılır.

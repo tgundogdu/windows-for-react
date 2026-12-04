@@ -9,6 +9,9 @@ const packageSource = path.resolve(import.meta.dirname, '../../packages/react-we
 const usePackageSource = process.env.USE_PACKAGE_DIST !== '1';
 
 export default defineConfig({
+  // GitHub Pages serves the site from a sub path (`/windows-for-react/`); the Pages workflow sets
+  // `PLAYGROUND_BASE`. Local dev and normal builds stay at `/`.
+  base: process.env.PLAYGROUND_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   // Fixed port: the root `npm run dev` runs both demos side by side.
   server: { port: 5173, strictPort: true },

@@ -3,6 +3,8 @@
 Desktop-style windows for React. Register your components once, then open any of them in a draggable,
 resizable window from anywhere in your app, including code outside React.
 
+**[Live demo](https://tgundogdu.github.io/windows-for-react/)**
+
 - Unlimited windows with z-order, focus, minimize, maximize and modal windows
 - Optional dock (taskbar) with grouping, icon/label modes and window actions
 - Anchored windows (9 positions), aspect ratio lock, opacity, enter/exit animations
