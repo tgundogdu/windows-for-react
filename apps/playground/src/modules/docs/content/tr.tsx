@@ -346,6 +346,7 @@ webWindows.openWindow("toast", props, { placement: bottomRight });`}</CodeBlock>
               ["getFavorites, isFavorite, setFavorite, toggleFavorite, setFavorites", "Favori modüller (bkz. Favoriler)"],
               ["getMessages, setMessages", "Paketin metinleri ve çalışma anında dil değiştirme (bkz. Dil desteği)"],
               ["getEntryText, refreshEntryTexts", "Çevrilmiş modül başlığı/açıklaması ve dil değişince yenileme"],
+              ["getDirection, setDirection", "Pencerelerin ve dock'un yazı yönü: \"ltr\" veya \"rtl\" (bkz. Sağdan sola)"],
             ]}
           />
           <P>React içinde duruma abone olmak için manager üzerindeki hook'ları kullanın:</P>
@@ -575,7 +576,7 @@ results.map(({ entry }) => (
         <>
           <P>
             Paketin tüm metinleri (başlık butonları, dock, yükleme/hata yedekleri) manager'daki tek bir sözlükten gelir.
-            17 hazır dil paketi vardır (en, tr, de, fr, es, it, pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id); her biri
+            18 hazır dil paketi vardır (en, tr, de, fr, es, it, pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id, ar); her biri
             ayrı import edildiği için yalnızca kullandığınız dil bundle'a girer. Eksik bıraktığınız metinler İngilizce olur:
           </P>
           <CodeBlock>{`import { tr } from "react-web-windows/locales/tr";
@@ -618,6 +619,38 @@ webWindows.refreshEntryTexts();`}</CodeBlock>
             Hata yalnızca ilgili pencereyi etkiler (her pencere kendi error boundary'sine sahiptir); uygulamanın geri kalanı
             çalışmaya devam eder.
           </P>
+        </>
+      ),
+    },
+    {
+      id: "rtl",
+      title: "Sağdan sola (RTL)",
+      content: (
+        <>
+          <P>
+            Arapça, İbranice, Farsça gibi sağdan sola yazılan diller için manager'ın yönünü verin. Arapça dil paketi
+            (<C>ar</C>) hazır gelir:
+          </P>
+          <CodeBlock>{`import { ar } from "react-web-windows/locales/ar";
+
+const webWindows = createWebWindows({ registry, messages: ar, direction: "rtl" });
+
+// Dil değişince (i18next ile: i18n.dir(language) "ltr" veya "rtl" döndürür)
+webWindows.setDirection("ltr");`}</CodeBlock>
+          <Table
+            head={["RTL'de", "Davranış"]}
+            rows={[
+              ["Başlık çubuğu, dock, menüler", "Pencere katmanı, dock ve popover'ları dir=\"rtl\" alır: ikon ve başlık sağa, pencere butonları sola geçer"],
+              ["placement, arrange", "cascade, smart ve arrange sağ üstten başlar; özel yerleşimler context'te direction alır"],
+              ["Açık pencereler", "Yön değişince yerinde kalır; yalnızca yeni pencereler ve arrange yeni yöne uyar"],
+              ["x, anchor, snapshot", "Fiziksel kalır: \"top-left\" her zaman ekranın sol kenarıdır"],
+              ["Klavye", "Menülerde ← sonraki, → önceki öğeye gider"],
+            ]}
+          />
+          <Note>
+            Bu playground'da deneyin: Ayarlar'da <strong>Sağdan sola pencereler</strong> anahtarını açın. Yalnızca pencereler
+            ve dock yön değiştirir; dil aynı kalır.
+          </Note>
         </>
       ),
     },

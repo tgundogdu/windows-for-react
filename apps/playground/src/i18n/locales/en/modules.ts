@@ -105,6 +105,8 @@ export const modules = {
     darkTheme: "Dark theme",
     darkThemeHint: "The app and all windows change together.",
     radius: "Corner radius",
+    rtl: "Right-to-left windows",
+    rtlHint: "Windows and the dock mirror; new windows open from the right.",
   },
   signupForm: {
     invalid: "Enter a name and a valid email.",

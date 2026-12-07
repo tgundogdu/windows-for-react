@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useStore } from 'zustand';
 import type { AnyWebWindowManager } from '../manager/types';
 import { useWebWindowDockGroups, type WebWindowDockGroup, type WebWindowDockGroupBy } from '../hooks/use-dock-groups';
 import { CloseIcon, LayoutIcon } from '../primitives/icons';
@@ -6,6 +7,7 @@ import { cx } from '../utils/cx';
 import { handleMenuKeyDown, useHoverPopover } from '../hooks/use-hover-popover';
 import { useWebWindowMessages } from '../hooks/use-window-messages';
 import type { WebWindowMessages } from '../messages';
+import type { WebWindowDirection } from '../types';
 import { defaultWebWindowDockActions, type WebWindowDockAction } from './dock-actions';
 import { DockPopover, type PopoverSide } from './dock-popover';
 
@@ -41,10 +43,20 @@ type SharedItemProps = {
   side: PopoverSide;
   display: WebWindowDockDisplay;
   labels: WebWindowMessages['dock'];
+  /** Popovers are portaled to `document.body`, so they get the dock's direction explicitly. */
+  direction: WebWindowDirection;
   itemClassName?: string;
 };
 
-const DockGroupButton = ({ group, manager, side, display, labels, itemClassName }: SharedItemProps & { group: WebWindowDockGroup }) => {
+const DockGroupButton = ({
+  group,
+  manager,
+  side,
+  display,
+  labels,
+  direction,
+  itemClassName
+}: SharedItemProps & { group: WebWindowDockGroup }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -135,6 +147,7 @@ const DockGroupButton = ({ group, manager, side, display, labels, itemClassName 
 
       {isOpen && showsTooltip && (
         <DockPopover
+          dir={direction}
           anchorRef={triggerRef}
           popoverRef={popoverRef}
           side={side}
@@ -159,6 +172,7 @@ const DockGroupButton = ({ group, manager, side, display, labels, itemClassName 
 
       {isOpen && isGroup && (
         <DockPopover
+          dir={direction}
           id={menuId}
           anchorRef={triggerRef}
           popoverRef={popoverRef}
@@ -223,6 +237,7 @@ const DockActionsButton = ({
   manager,
   side,
   labels,
+  direction,
   itemClassName
 }: Omit<SharedItemProps, 'display'> & { actions: WebWindowDockAction[] }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -256,6 +271,7 @@ const DockActionsButton = ({
 
       {isOpen && (
         <DockPopover
+          dir={direction}
           id={menuId}
           anchorRef={triggerRef}
           popoverRef={popoverRef}
@@ -308,6 +324,7 @@ export const WebWindowDock = ({
   const groups = useWebWindowDockGroups(manager, { groupBy });
   // Subscribing here re-renders the dock (and rebuilds the default actions) after `setMessages`.
   const text = useWebWindowMessages(manager).dock;
+  const direction = useStore(manager.store, (state) => state.direction);
   const side = POPOVER_SIDE[position];
   const isVertical = position === 'left' || position === 'right';
   const resolvedDisplay = display ?? (isVertical ? 'icon' : 'label');
@@ -316,6 +333,7 @@ export const WebWindowDock = ({
   return (
     <nav
       className={cx('rww-dock', className)}
+      dir={direction}
       data-position={position}
       data-align={align}
       data-display={resolvedDisplay}
@@ -331,6 +349,7 @@ export const WebWindowDock = ({
             side={side}
             display={resolvedDisplay}
             labels={text}
+            direction={direction}
             itemClassName={itemClassName}
           />
         ))}
@@ -342,6 +361,7 @@ export const WebWindowDock = ({
               manager={manager}
               side={side}
               labels={text}
+              direction={direction}
               itemClassName={itemClassName}
             />
           </>

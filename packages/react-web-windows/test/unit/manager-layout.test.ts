@@ -634,7 +634,8 @@ describe('placement', () => {
       bounds: BOUNDS,
       gap: GAP,
       cascadeOffset: 32,
-      windows: [visible]
+      windows: [visible],
+      direction: 'ltr'
     });
     expect(getRect(manager, 'b')).toEqual({ x: GAP, y: BOUNDS.height - 200 - GAP, width: 300, height: 200 });
   });

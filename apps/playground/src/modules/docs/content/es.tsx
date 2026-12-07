@@ -360,6 +360,7 @@ webWindows.openWindow("toast", props, { placement: bottomRight });`}</CodeBlock>
               ["getFavorites, isFavorite, setFavorite, toggleFavorite, setFavorites", "Módulos favoritos (ver Favoritos)"],
               ["getMessages, setMessages", "Los textos del paquete y el cambio de idioma en tiempo de ejecución (ver Soporte de idiomas)"],
               ["getEntryText, refreshEntryTexts", "Título/descripción traducidos del módulo y su actualización al cambiar de idioma"],
+              ["getDirection, setDirection", "Dirección del texto de las ventanas y el dock: \"ltr\" o \"rtl\" (ver De derecha a izquierda)"],
             ]}
           />
           <P>Para suscribirte al estado dentro de React, usa los hooks del manager:</P>
@@ -601,8 +602,8 @@ results.map(({ entry }) => (
         <>
           <P>
             Todos los textos del paquete (botones de la barra de título, dock, contenidos de carga y error) provienen de un
-            único diccionario en el manager. El inglés es el predeterminado y hay 17 paquetes de idioma incluidos (en, tr,
-            de, fr, es, it, pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id); cada uno se importa por separado, así que
+            único diccionario en el manager. El inglés es el predeterminado y hay 18 paquetes de idioma incluidos (en, tr,
+            de, fr, es, it, pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id, ar); cada uno se importa por separado, así que
             solo los idiomas que uses entran en el bundle. Los textos que no indiques se muestran en inglés:
           </P>
           <CodeBlock>{`import { tr } from "react-web-windows/locales/tr";
@@ -646,6 +647,38 @@ webWindows.refreshEntryTexts();`}</CodeBlock>
             Un error solo afecta a la ventana correspondiente (cada ventana tiene su propio error boundary); el resto de la
             aplicación sigue funcionando.
           </P>
+        </>
+      ),
+    },
+    {
+      id: "rtl",
+      title: "De derecha a izquierda (RTL)",
+      content: (
+        <>
+          <P>
+            Para idiomas que se escriben de derecha a izquierda, como el árabe, el hebreo o el persa, define la dirección
+            del manager. El paquete de árabe (<C>ar</C>) viene incluido:
+          </P>
+          <CodeBlock>{`import { ar } from "react-web-windows/locales/ar";
+
+const webWindows = createWebWindows({ registry, messages: ar, direction: "rtl" });
+
+// Al cambiar de idioma (con i18next: i18n.dir(language) devuelve "ltr" o "rtl")
+webWindows.setDirection("ltr");`}</CodeBlock>
+          <Table
+            head={["En RTL", "Comportamiento"]}
+            rows={[
+              ["Barra de título, dock, menús", "La capa de ventanas, el dock y sus popovers reciben dir=\"rtl\": el icono y el título pasan a la derecha y los botones de la ventana a la izquierda"],
+              ["placement, arrange", "cascade, smart y arrange empiezan arriba a la derecha; las colocaciones propias reciben direction en su contexto"],
+              ["Ventanas abiertas", "Se quedan en su sitio al cambiar la dirección; solo las nuevas ventanas y arrange la siguen"],
+              ["x, anchor, snapshot", "Siguen siendo físicos: \"top-left\" es siempre el borde izquierdo de la pantalla"],
+              ["Teclado", "En los menús, Izquierda pasa al siguiente elemento y Derecha al anterior"],
+            ]}
+          />
+          <Note>
+            Pruébalo en este playground: activa <strong>Ventanas de derecha a izquierda</strong> en Ajustes. Solo cambian de
+            dirección las ventanas y el dock; el idioma sigue igual.
+          </Note>
         </>
       ),
     },

@@ -321,7 +321,7 @@ export const registry = defineWebWindowRegistry({
     keywords: ["theme", "dark", "radius"],
     category: "system",
     icon: SettingsIcon,
-    defaults: { width: 380, height: 260, resizable: false, maximizable: false },
+    defaults: { width: 380, height: 330, resizable: false, maximizable: false },
   },
   "window-inspector": {
     component: WindowInspector,

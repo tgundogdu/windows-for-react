@@ -12,6 +12,7 @@ import type { WebWindowSearchEntry } from '../search';
 import type {
   WebWindowArrangeMode,
   WebWindowCloseGuard,
+  WebWindowDirection,
   WebWindowInstance,
   WebWindowLayout,
   WebWindowLayoutSnapshot,
@@ -43,6 +44,11 @@ export type WebWindowManagerConfig<R extends WebWindowRegistry> = {
    * after the language changes.
    */
   getEntryText?: (key: WebWindowKey<R>, entry: R[WebWindowKey<R>]) => Partial<WebWindowEntryText>;
+  /**
+   * `'rtl'` for right-to-left languages: the window layer and dock get `dir="rtl"` (title bar and dock mirror),
+   * built-in placements and `arrange` start from the right. Change it later with `setDirection`. Default: `'ltr'`.
+   */
+  direction?: WebWindowDirection;
 };
 
 export type WebWindowFavoritesConfig<R extends WebWindowRegistry> = {
@@ -107,6 +113,10 @@ export type WebWindowManager<R extends WebWindowRegistry = WebWindowRegistry> = 
   getMessages: () => WebWindowMessages;
   /** Replaces the texts the package renders; missing ones fall back to English (not to the previous messages). */
   setMessages: (messages: WebWindowMessagesInput) => void;
+
+  getDirection: () => WebWindowDirection;
+  /** Switches the direction; open windows keep their place, new windows and `arrange` follow it. */
+  setDirection: (direction: WebWindowDirection) => void;
 
   /** Favorite registry keys, in the order they were added. */
   getFavorites(): WebWindowKey<R>[];

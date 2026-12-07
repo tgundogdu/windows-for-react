@@ -75,6 +75,7 @@ export type {
   WebWindowChromeProps,
   WebWindowCloseGuard,
   WebWindowConfig,
+  WebWindowDirection,
   WebWindowIcon,
   WebWindowInstance,
   WebWindowLayer,

@@ -355,6 +355,7 @@ webWindows.openWindow("toast", props, { placement: bottomRight });`}</CodeBlock>
               ["getFavorites, isFavorite, setFavorite, toggleFavorite, setFavorites", "Favorite modules (see Favorites)"],
               ["getMessages, setMessages", "The package's texts and switching language at runtime (see Language support)"],
               ["getEntryText, refreshEntryTexts", "Translated module title/description and refreshing them when the language changes"],
+              ["getDirection, setDirection", "Text direction of the windows and the dock: \"ltr\" or \"rtl\" (see Right-to-left)"],
             ]}
           />
           <P>To subscribe to state inside React, use the hooks on the manager:</P>
@@ -592,8 +593,8 @@ results.map(({ entry }) => (
         <>
           <P>
             Every text the package renders (title bar buttons, dock, loading and error fallbacks) comes from one dictionary
-            on the manager. English is the default, and there are 17 built-in language packs (en, tr, de, fr, es, it,
-            pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id); each is a separate import, so only the languages you use end
+            on the manager. English is the default, and there are 18 built-in language packs (en, tr, de, fr, es, it,
+            pt-BR, nl, pl, ru, uk, ja, ko, zh-CN, sv, hi, id, ar); each is a separate import, so only the languages you use end
             up in your bundle. Texts you leave out fall back to English:
           </P>
           <CodeBlock>{`import { tr } from "react-web-windows/locales/tr";
@@ -637,6 +638,38 @@ webWindows.refreshEntryTexts();`}</CodeBlock>
             An error only affects the window it happens in (each window has its own error boundary); the rest of the app
             keeps working.
           </P>
+        </>
+      ),
+    },
+    {
+      id: "rtl",
+      title: "Right-to-left (RTL)",
+      content: (
+        <>
+          <P>
+            For right-to-left languages such as Arabic, Hebrew and Persian, set the manager's direction. The Arabic pack
+            (<C>ar</C>) is built in:
+          </P>
+          <CodeBlock>{`import { ar } from "react-web-windows/locales/ar";
+
+const webWindows = createWebWindows({ registry, messages: ar, direction: "rtl" });
+
+// When the language changes (with i18next: i18n.dir(language) returns "ltr" or "rtl")
+webWindows.setDirection("ltr");`}</CodeBlock>
+          <Table
+            head={["In RTL", "Behavior"]}
+            rows={[
+              ["Title bar, dock, menus", "The window layer, the dock and its popovers get dir=\"rtl\": the icon and title move to the right, the window buttons to the left"],
+              ["placement, arrange", "cascade, smart and arrange start from the top right; custom placements receive direction in their context"],
+              ["Open windows", "Keep their place when the direction changes; only new windows and arrange follow it"],
+              ["x, anchor, snapshot", "Stay physical: \"top-left\" is always the left edge of the screen"],
+              ["Keyboard", "In menus, Left moves to the next item and Right to the previous one"],
+            ]}
+          />
+          <Note>
+            Try it in this playground: turn on <strong>Right-to-left windows</strong> in Settings. Only the windows and the
+            dock change direction; the language stays the same.
+          </Note>
         </>
       ),
     },
