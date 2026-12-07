@@ -1,6 +1,6 @@
 {
   "name": "react-web-windows",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Draggable, resizable desktop-style windows for React: open any registered component in a window from anywhere.",
   "keywords": [
     "react",
