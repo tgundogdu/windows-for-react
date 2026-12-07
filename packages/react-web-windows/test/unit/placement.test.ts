@@ -260,8 +260,14 @@ describe('smartPlacement', () => {
 });
 
 describe('webWindowPlacements and resolvePlacement', () => {
-  it('exposes the three built-in strategies', () => {
-    expect(webWindowPlacements).toEqual({ center: centerPlacement, cascade: cascadePlacement, smart: smartPlacement });
+  it('exposes the three built-in strategies, unchanged in LTR', () => {
+    expect(Object.keys(webWindowPlacements)).toEqual(['center', 'cascade', 'smart']);
+    const windows = [createInstance('a', { x: 100, y: 80, width: 200, height: 100 })];
+    for (const context of [createContext({ windows }), createContext({ windows, direction: 'ltr' })]) {
+      expect(webWindowPlacements.center(context)).toEqual(centerPlacement(context));
+      expect(webWindowPlacements.cascade(context)).toEqual(cascadePlacement(context));
+      expect(webWindowPlacements.smart(context)).toEqual(smartPlacement(context));
+    }
   });
 
   it.each(['center', 'cascade', 'smart'] as const)('resolves %s to its built-in strategy', (name) => {
@@ -358,5 +364,48 @@ describe('invalid cascadeOffset (0, negative, NaN) falls back to a 1px step', ()
       expect([rect.x, rect.y, rect.width, rect.height].every(Number.isFinite)).toBe(true);
     }
     expect(rects.a).not.toEqual(rects.b);
+  });
+});
+
+describe('right-to-left', () => {
+  const bounds = { width: 800, height: 600 };
+  /** Same distance from the right edge as `x` is from the left one. */
+  const mirror = (point: WebWindowPoint, width: number): WebWindowPoint => ({ x: bounds.width - width - point.x, y: point.y });
+  const mirrorWindow = (window: WebWindowInstance) =>
+    createInstance(window.id, { ...window.rect, x: bounds.width - window.rect.width - window.rect.x });
+
+  it.each(['center', 'cascade', 'smart'] as const)('mirrors the %s strategy, including the occupied slots', (name) => {
+    const windows = [
+      createInstance('a', { x: 100, y: 80, width: 200, height: 100 }),
+      createInstance('b', { x: 132, y: 112, width: 200, height: 100 })
+    ];
+    const ltr = webWindowPlacements[name](createContext({ windows }));
+    const rtl = webWindowPlacements[name](createContext({ windows: windows.map(mirrorWindow), direction: 'rtl' }));
+    expect(rtl).toEqual(mirror(ltr, 200));
+  });
+
+  it('starts cascading from the right in RTL', () => {
+    const first = webWindowPlacements.cascade(createContext({ direction: 'rtl' }));
+    const second = webWindowPlacements.cascade(
+      createContext({ direction: 'rtl', windows: [createInstance('a', { ...first, width: 200, height: 100 })] })
+    );
+    expect(second.x).toBeLessThan(first.x);
+    expect(second.y).toBeGreaterThan(first.y);
+  });
+
+  it('leaves custom placements alone (they read `direction` themselves)', () => {
+    const customPlacement = () => ({ x: 1, y: 2 });
+    expect(resolvePlacement(customPlacement)(createContext({ direction: 'rtl' }))).toEqual({ x: 1, y: 2 });
+  });
+
+  it.each(['tile', 'cascade'] as const)('mirrors arrange("%s") in RTL', (mode) => {
+    const windows = ['a', 'b', 'c'].map((id) => createInstance(id, { x: 0, y: 0, width: 200, height: 100 }));
+    const ltr = arrangeWindows(mode, windows, bounds, WEB_WINDOW_DEFAULT_LAYOUT);
+    const rtl = arrangeWindows(mode, windows, bounds, WEB_WINDOW_DEFAULT_LAYOUT, 'rtl');
+    for (const { id } of windows) {
+      expect(rtl[id]).toEqual({ ...ltr[id], x: bounds.width - ltr[id].width - ltr[id].x });
+    }
+    // The first window sits at the top right.
+    expect(rtl.a.x + rtl.a.width).toBe(bounds.width - WEB_WINDOW_DEFAULT_LAYOUT.gap);
   });
 });

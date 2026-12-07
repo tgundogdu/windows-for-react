@@ -63,6 +63,7 @@ export const WebWindowHost = ({
   // Insertion order keeps DOM nodes stable; stacking is handled by z-index only.
   const windowIds = useStore(manager.store, useShallow((state) => Object.keys(state.windows)));
   const messages = useStore(manager.store, (state) => state.messages);
+  const direction = useStore(manager.store, (state) => state.direction);
 
   const contextValue = useMemo<WindowHostContextValue>(
     () => ({ manager, classNames, messages, loadingFallback, renderError }),
@@ -133,6 +134,8 @@ export const WebWindowHost = ({
     <div
       ref={layerRef}
       data-rww-layer=""
+      // Set explicitly: a portaled layer would otherwise only inherit the page direction.
+      dir={direction}
       data-contained={contained || undefined}
       className={cx('rww-layer', classNames.layer)}
       style={{ zIndex: manager.layout.zIndex }}

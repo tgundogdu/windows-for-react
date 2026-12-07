@@ -106,6 +106,8 @@ export const modules: typeof source = {
     darkTheme: "Koyu tema",
     darkThemeHint: "Uygulama ve tüm pencereler birlikte değişir.",
     radius: "Köşe yuvarlaklığı",
+    rtl: "Sağdan sola pencereler",
+    rtlHint: "Pencereler ve dock aynalanır; yeni pencereler sağdan açılır.",
   },
   signupForm: {
     invalid: "Ad ve geçerli bir e-posta girin.",

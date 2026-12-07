@@ -10,6 +10,9 @@ export type WebWindowLayer = 'normal' | 'top' | 'modal';
 /** `'closing'` windows play their exit animation and are removed afterwards. */
 export type WebWindowStatus = 'open' | 'closing';
 
+/** Text direction of the window layer and dock. Window coordinates (`x`) always count from the left edge. */
+export type WebWindowDirection = 'ltr' | 'rtl';
+
 export type WebWindowPoint = { x: number; y: number };
 export type WebWindowSize = { width: number; height: number };
 export type WebWindowRect = WebWindowPoint & WebWindowSize;
@@ -216,6 +219,8 @@ export type WebWindowManagerState = {
   messages: WebWindowMessages;
   /** Title, description and keywords of every registry key (`getEntryText`, `refreshEntryTexts`). */
   entryTexts: Record<string, WebWindowEntryText>;
+  /** Direction of the window layer and dock (`setDirection`). */
+  direction: WebWindowDirection;
 };
 
 export type WebWindowPlacementContext = {
@@ -225,6 +230,8 @@ export type WebWindowPlacementContext = {
   cascadeOffset: number;
   /** Visible windows from bottom to top. */
   windows: WebWindowInstance[];
+  /** The manager's direction. Built-in strategies mirror their result in `'rtl'`. Default: `'ltr'`. */
+  direction?: WebWindowDirection;
 };
 
 export type WebWindowPlacement = (context: WebWindowPlacementContext) => WebWindowPoint;

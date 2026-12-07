@@ -10,7 +10,8 @@ resizable window from anywhere in your app, including code outside React.
 - Anchored windows (9 positions), aspect ratio lock, opacity, enter/exit animations
 - Layout snapshots: save the open windows and restore them later
 - Registry search (language-neutral, accent-insensitive)
-- 17 built-in languages, runtime language switching, works with any i18n library
+- 18 built-in languages, runtime language switching, works with any i18n library
+- Right-to-left support (mirrored title bar, dock and window placement)
 - Plain CSS themed with CSS variables, no Tailwind or UI library required
 - Written in TypeScript, works in plain JavaScript projects too
 
@@ -176,7 +177,7 @@ webWindows.setMessages(de); // switch at runtime: open windows, dock and fallbac
 | `it` | Italian | `it` | | `zh-CN` | Chinese (Simplified) | `zhCN` |
 | `pt-BR` | Portuguese (Brazil) | `ptBR` | | `sv` | Swedish | `sv` |
 | `nl` | Dutch | `nl` | | `hi` | Hindi | `hi` |
-| | | | | `id` | Indonesian | `id` |
+| `ar` | Arabic (RTL) | `ar` | | `id` | Indonesian | `id` |
 
 Pass your own `WebWindowMessages` object for any other language, or a partial one (`{ window: { close: 'Kapat' } }`)
 to change a few texts; missing texts fall back to English. Corrections to the built-in packs are welcome.
@@ -201,6 +202,28 @@ i18n.on('languageChanged', (language) => {
 
 Custom chromes receive the texts as the `messages` prop; custom docks read them with `useWebWindowMessages(manager)`.
 `defaultWebWindowDockActions(manager)` labels its actions with the current messages.
+
+## Right-to-left
+
+For Arabic, Hebrew, Persian and other right-to-left languages, set the manager's direction:
+
+```js
+import { ar } from 'react-web-windows/locales/ar';
+
+const webWindows = createWebWindows({ registry, messages: ar, direction: 'rtl' });
+
+webWindows.setDirection('ltr'); // e.g. when the language changes: i18n.dir(language) gives 'ltr' or 'rtl'
+```
+
+- The window layer and the dock (with its popovers) get `dir="rtl"`: the title bar puts the icon and title on
+  the right and the window buttons on the left, dock items and menus flow from the right, and Left/Right arrow
+  keys in menus swap.
+- Built-in placements (`cascade`, `smart`) and `arrange('tile' | 'cascade')` start from the top right. Custom
+  placements receive `direction` in their context.
+- Open windows keep their place when the direction changes; only new windows and `arrange` follow it.
+- Coordinates stay physical: `x` and anchors such as `'top-left'` always mean the screen's left edge, and layout
+  snapshots restore windows at the same screen positions in either direction.
+- Your window contents follow the document direction as usual; the layer's `dir` only applies inside it.
 
 ## Theming
 

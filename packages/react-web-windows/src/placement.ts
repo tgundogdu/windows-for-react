@@ -1,6 +1,7 @@
 import type {
   WebWindowArrangeMode,
   BuiltInPlacement,
+  WebWindowDirection,
   WebWindowPlacementContext,
   WebWindowPlacement,
   WebWindowPoint,
@@ -137,18 +138,52 @@ export const smartPlacement: WebWindowPlacement = (context) => {
   return best.point;
 };
 
+/** The same distance from the right edge instead of the left one. */
+const mirrorX = (x: number, width: number, bounds: WebWindowSize): number => bounds.width - width - x;
+
+/**
+ * Built-in strategies are written left to right. In RTL they run on mirrored windows and their result is
+ * mirrored back, so windows start at the top right and cascade towards the left.
+ */
+const withDirection =
+  (placement: WebWindowPlacement): WebWindowPlacement =>
+  (context) => {
+    if (context.direction !== 'rtl') return placement(context);
+    const { size, bounds } = context;
+    const windows = context.windows.map((window) => ({
+      ...window,
+      rect: { ...window.rect, x: mirrorX(window.rect.x, window.rect.width, bounds) }
+    }));
+    const point = placement({ ...context, windows });
+    return { x: mirrorX(point.x, size.width, bounds), y: point.y };
+  };
+
 /** Built-in placement strategies; usable as a base for custom ones (`placement: (context) => ...`). */
 export const webWindowPlacements: Readonly<Record<BuiltInPlacement, WebWindowPlacement>> = {
-  center: centerPlacement,
-  cascade: cascadePlacement,
-  smart: smartPlacement
+  center: withDirection(centerPlacement),
+  cascade: withDirection(cascadePlacement),
+  smart: withDirection(smartPlacement)
 };
 
 export const resolvePlacement = (placement: WebWindowLayout['placement']): WebWindowPlacement =>
   typeof placement === 'function' ? placement : webWindowPlacements[placement];
 
-/** Calculates new rects for the given windows (bottom to top). */
+/** Calculates new rects for the given windows (bottom to top). In RTL the result is mirrored (first window top right). */
 export const arrangeWindows = (
+  mode: WebWindowArrangeMode,
+  windows: WebWindowInstance[],
+  bounds: WebWindowSize,
+  layout: WebWindowLayout,
+  direction: WebWindowDirection = 'ltr'
+): Record<string, WebWindowRect> => {
+  const rects = arrangeLeftToRight(mode, windows, bounds, layout);
+  if (direction === 'rtl') {
+    for (const rect of Object.values(rects)) rect.x = mirrorX(rect.x, rect.width, bounds);
+  }
+  return rects;
+};
+
+const arrangeLeftToRight = (
   mode: WebWindowArrangeMode,
   windows: WebWindowInstance[],
   bounds: WebWindowSize,

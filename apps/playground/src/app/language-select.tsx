@@ -13,7 +13,9 @@ export const LanguageSelect = () => {
         <LanguagesIcon />
         <SelectValue />
       </SelectTrigger>
-      <SelectContent align="end">
+      {/* `popper` opens below the trigger. The default `item-aligned` puts the selected item over the trigger,
+          which leaves no room at the top of the page and shows scroll buttons. */}
+      <SelectContent position="popper" align="end">
         {LANGUAGES.map(({ code, label }) => (
           <SelectItem key={code} value={code} lang={code}>
             {label}

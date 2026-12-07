@@ -106,6 +106,8 @@ export const modules: typeof source = {
     darkTheme: "Tema oscuro",
     darkThemeHint: "La aplicación y todas las ventanas cambian a la vez.",
     radius: "Redondeo de esquinas",
+    rtl: "Ventanas de derecha a izquierda",
+    rtlHint: "Las ventanas y el dock se reflejan; las nuevas ventanas se abren desde la derecha.",
   },
   signupForm: {
     invalid: "Introduce un nombre y un correo electrónico válido.",

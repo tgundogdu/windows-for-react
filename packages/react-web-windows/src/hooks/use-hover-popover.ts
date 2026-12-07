@@ -47,7 +47,10 @@ export const useHoverPopover = (triggerRef: RefObject<HTMLElement | null>, popov
   return { isOpen, close, toggle, hoverHandlers };
 };
 
-/** Arrow keys move between `[role="menuitem"]` elements; Escape closes and returns focus to the trigger. */
+/**
+ * Arrow keys move between `[role="menuitem"]` elements (in RTL, Left moves forward and Right back);
+ * Escape closes and returns focus to the trigger.
+ */
 export const handleMenuKeyDown = (
   event: ReactKeyboardEvent<HTMLElement>,
   close: () => void,
@@ -55,11 +58,14 @@ export const handleMenuKeyDown = (
 ) => {
   const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])')];
   const index = items.indexOf(document.activeElement as HTMLElement);
+  const isRtl = event.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';
+  const forwardKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+  const backwardKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
 
-  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+  if (event.key === 'ArrowDown' || event.key === forwardKey) {
     event.preventDefault();
     items[(index + 1) % items.length]?.focus();
-  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+  } else if (event.key === 'ArrowUp' || event.key === backwardKey) {
     event.preventDefault();
     items[(index - 1 + items.length) % items.length]?.focus();
   } else if (event.key === 'Escape') {

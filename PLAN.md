@@ -333,9 +333,9 @@ type WebWindowMessages = {
 };
 ```
 
-- **Hazır diller.** 17 paket, her biri ayrı giriş noktası (`react-web-windows/locales/<kod>`); yalnızca import
+- **Hazır diller.** 18 paket, her biri ayrı giriş noktası (`react-web-windows/locales/<kod>`); yalnızca import
   edilen dil bundle'a girer: `en` (varsayılan), `tr`, `de`, `fr`, `es`, `it`, `pt-BR` (`ptBR`), `nl`, `pl`, `ru`,
-  `uk`, `ja`, `ko`, `zh-CN` (`zhCN`), `sv`, `hi`, `id`. Dil paketleri düz veridir, `'use client'` taşımaz.
+  `uk`, `ja`, `ko`, `zh-CN` (`zhCN`), `sv`, `hi`, `id`, `ar` (sağdan sola). Dil paketleri düz veridir, `'use client'` taşımaz.
 - **Manager seviyesinde.** `createWebWindows({ messages })` ve çalışma anında `setMessages(messages)`;
   `getMessages()`. Kısmi sözlük verilebilir, eksik metinler İngilizce'den tamamlanır (önceki dilden değil).
   Mesajlar store'dadır: değişince host, chrome'lar, dock ve yedek içerikler yeniden render olur, modül içerikleri
@@ -350,8 +350,22 @@ type WebWindowMessages = {
   yüklenince o anki dilin başlığını alır.
 - **Özel arayüz.** Özel chrome metinleri `messages` prop'uyla alır; özel dock `useWebWindowMessages(manager)` ile.
   `defaultWebWindowDockActions(manager)` güncel mesajlarla etiketlenir.
-- **Kapsam dışı.** Çoğul ekleri/ICU formatları, tarayıcı dilini otomatik algılama ve RTL düzeni (Arapça,
-  İbranice) yoktur.
+- **Kapsam dışı.** Çoğul ekleri/ICU formatları ve tarayıcı dilini otomatik algılama yoktur.
+
+### Sağdan sola (RTL)
+
+- Manager config: `direction: 'ltr' | 'rtl'` (varsayılan `'ltr'`); çalışma anında `setDirection`, `getDirection`.
+  Yön store'dadır (`direction`), çünkü yerleşim manager'da hesaplanır.
+- Host katmanı ve dock (portal edilen popover'lar dahil) `dir` attribute'u alır; portal edilen katman sayfanın
+  yönüne bağlı kalmaz. Başlık çubuğu, dock ve menüler flex sayesinde kendiliğinden aynalanır. CSS'te fiziksel
+  yön kalmadı: `padding-inline`, `inset-inline-end`, `margin-inline-*`.
+- Yerleşik yerleşimler (`center`, `cascade`, `smart`) soldan sağa yazılıdır; RTL'de pencereler aynalanıp strateji
+  çalıştırılır ve sonuç geri aynalanır (`x' = genişlik − pencere genişliği − x`). `arrange` sonucu da aynalanır.
+  Özel yerleşimler context'te `direction` alır, aynalama yapılmaz.
+- Koordinatlar fizikseldir: `x`, anchor'lar (`top-left` = ekranın solu) ve snapshot'lar yönden bağımsızdır. Yön
+  değişince açık pencereler yerinde kalır; yalnızca yeni pencereler ve `arrange` yeni yöne uyar.
+- Menülerde RTL'de ← sonraki, → önceki öğeye gider.
+- Demolarda RTL yoktur; paket testleri (yerleşim aynalama, `dir`, ok tuşları) kapsar.
 
 ### Render performansı
 
@@ -402,7 +416,7 @@ packages/react-web-windows/
 │   ├── manager/                     # types, resolve-config, geometry, snapshot
 │   ├── registry.ts, types.ts, defaults.ts
 │   ├── messages.ts                  # WebWindowMessages tipi, İngilizce ile tamamlama
-│   ├── locales/                     # 17 dil paketi; her biri ayrı giriş noktası (locales/<kod>)
+│   ├── locales/                     # 18 dil paketi; her biri ayrı giriş noktası (locales/<kod>)
 │   ├── placement.ts                 # center / cascade / smart, anchor, clamp, arrange
 │   ├── animations.ts                # preset'ler, minimize/restore, FLIP
 │   ├── z-order.ts, search.ts, context.ts

@@ -30,7 +30,8 @@ const createState = (instances: WebWindowInstance[]): WebWindowManagerState => (
   bounds: { width: 800, height: 600 },
   favorites: [],
   messages: resolveMessages(),
-  entryTexts: {}
+  entryTexts: {},
+  direction: 'ltr'
 });
 
 const normal1 = createInstance('n1');

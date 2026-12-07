@@ -29,6 +29,7 @@ import type {
   WebWindowArrangeMode,
   WebWindowCloseGuard,
   WebWindowConfig,
+  WebWindowDirection,
   WebWindowInstance,
   WebWindowLayout,
   WebWindowLayoutSnapshot,
@@ -85,7 +86,8 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     bounds: getFallbackBounds(),
     favorites: initialFavorites,
     messages: resolveMessages(config.messages),
-    entryTexts: buildEntryTexts()
+    entryTexts: buildEntryTexts(),
+    direction: config.direction ?? 'ltr'
   }));
 
   const runtimes = new Map<string, WindowRuntime>();
@@ -208,7 +210,7 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
   const arrange = (mode: WebWindowArrangeMode) => {
     store.setState((state) => {
       const arrangeable = selectVisibleWindows(state).filter((instance) => !instance.config.anchor);
-      const rects = arrangeWindows(mode, arrangeable, state.bounds, layout);
+      const rects = arrangeWindows(mode, arrangeable, state.bounds, layout, state.direction);
       const windows = { ...state.windows };
       for (const instance of arrangeable) {
         windows[instance.id] = { ...instance, rect: rects[instance.id], view: 'normal', restoreView: 'normal' };
@@ -277,7 +279,14 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     const placed =
       options.x !== undefined && options.y !== undefined
         ? { x: options.x, y: options.y }
-        : placement({ size, bounds, gap: layout.gap, cascadeOffset: layout.cascadeOffset, windows: selectVisibleWindows(state) });
+        : placement({
+            size,
+            bounds,
+            gap: layout.gap,
+            cascadeOffset: layout.cascadeOffset,
+            windows: selectVisibleWindows(state),
+            direction: state.direction
+          });
     const position = clampPosition({ x: options.x ?? placed.x, y: options.y ?? placed.y }, size, bounds, layout.gap);
     return { ...position, ...size };
   };
@@ -514,6 +523,12 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
   const getMessages = () => store.getState().messages;
   const setMessages = (messages: WebWindowMessagesInput) => store.setState({ messages: resolveMessages(messages) });
 
+  const getDirection = () => store.getState().direction;
+  /** Open windows keep their place; new windows and `arrange` follow the new direction. */
+  const setDirection = (direction: WebWindowDirection) => {
+    if (getDirection() !== direction) store.setState({ direction });
+  };
+
   /** Open windows without their own title switch to the new registry title. */
   const refreshEntryTexts = () => {
     const entryTexts = buildEntryTexts();
@@ -554,6 +569,8 @@ export function createWebWindows<const R extends WebWindowRegistry>(config: WebW
     refreshEntryTexts,
     getMessages,
     setMessages,
+    getDirection,
+    setDirection,
     getFavorites,
     isFavorite,
     setFavorite,

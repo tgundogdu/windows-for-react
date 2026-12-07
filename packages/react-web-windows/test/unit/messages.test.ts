@@ -23,9 +23,9 @@ const textKeys = (messages: WebWindowMessages) =>
   Object.entries(messages).flatMap(([section, texts]) => Object.keys(texts).map((key) => `${section}.${key}`));
 
 describe('locale packs', () => {
-  it('ships the 17 agreed languages', () => {
+  it('ships the 18 agreed languages', () => {
     expect(localeCodes.sort()).toEqual(
-      ['de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'sv', 'tr', 'uk', 'zh-CN'].sort()
+      ['ar', 'de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'sv', 'tr', 'uk', 'zh-CN'].sort()
     );
   });
 

@@ -35,6 +35,10 @@
       "types": "./dist/locales/en.d.ts",
       "default": "./dist/locales/en.js"
     },
+    "./locales/ar": {
+      "types": "./dist/locales/ar.d.ts",
+      "default": "./dist/locales/ar.js"
+    },
     "./locales/de": {
       "types": "./dist/locales/de.d.ts",
       "default": "./dist/locales/de.js"
